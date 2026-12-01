@@ -40,3 +40,6 @@ coverage/
 !data/processed/forecast_manifest.json
 # Per-area actual/prediction audits and optional daily forecasts remain generated locally.
 tmp/
+
+# Local workbench evidence and private analyst notes
+data/workbench/local/
