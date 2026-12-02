@@ -37,6 +37,8 @@ Each successful refresh compares published complaint status, descriptor, resolut
 
 Maintainers can package a validated local snapshot for offline use with `python3.12 -m workbench.seed`. The resulting ZIP contains JSON lines for the manifest, cases, source events, and observed complaint changes. Opening it never reads or packs the separate analyst notes database.
 
+On December 2, 2026, the 311 API returned a page with 73 fewer rows than its count for the same interval. The failed refresh left the earlier snapshot readable. A later run retried the interval and published 471,342 records through the November 30 cutoff in a test directory. It recorded 12 changes to published 311 fields and preserved the saved review. The bundled October snapshot reproduces the study.
+
 ## Shortlist study
 
 The study used Jan 3, 2022 through Jan 1, 2023 to fix the eligible set of 3,272 street pairs. It scores the same 651,128 location-weeks over 199 consecutive test weeks from Jan 2, 2023 through Oct 25, 2026. Each rule takes 50 locations per week using only events before that week for its score. Ties use the case ID. The coordinate checks and eligibility use pre-test evidence.
