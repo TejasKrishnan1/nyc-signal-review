@@ -19,70 +19,19 @@ from zoneinfo import ZoneInfo
 
 from .locations import coordinate_conflicts, coordinates, location_key, reported_pair
 from .seed import restore_seed
+from .sources import BASE, PERSON_TOTALS, SAFE_ID, SEVERITY_FIELDS, SOURCES, Source, where_clause
 from .storage import (RUNTIME, SCHEMA_VERSION, SNAPSHOT_INDEXES, SNAPSHOT_SCHEMA, manifest,
                       readonly, temp_path, utc_now)
 
-BASE = "https://data.cityofnewyork.us"
 ARCHIVE_END = date(2020, 1, 1)
 FIRST_DAY = date(2012, 7, 1)
 PAGE_SIZE = 8_000
 TRACKED = ("status", "descriptor", "resolution_description", "closed_date",
            "resolution_action_updated_date")
-COMPLAINT_FIELDS = (
-    "unique_key", "created_date", "complaint_type", "descriptor", "borough", "location_type",
-    "incident_address", "street_name", "cross_street_1", "cross_street_2",
-    "intersection_street_1", "intersection_street_2", "status", "resolution_description",
-    "resolution_action_updated_date", "closed_date", "latitude", "longitude",
-)
-COLLISION_FIELDS = (
-    "collision_id", "crash_date", "crash_time", "borough", "on_street_name", "cross_street_name",
-    "off_street_name", "number_of_persons_injured", "number_of_persons_killed",
-    "number_of_pedestrians_injured", "number_of_pedestrians_killed", "number_of_cyclist_injured",
-    "number_of_cyclist_killed", "number_of_motorist_injured", "number_of_motorist_killed",
-    "latitude", "longitude",
-)
-
-
-@dataclass(frozen=True)
-class Source:
-    dataset: str
-    title: str
-    kind: str
-    fields: tuple
-    id_column: str
-    date_column: str
-
-    @property
-    def portal(self):
-        return f"{BASE}/d/{self.dataset}"
-
-    @property
-    def resource(self):
-        return f"{BASE}/resource/{self.dataset}.json"
-
-
-SOURCES = (
-    Source("76ig-c548", "NYC 311 Service Requests, 2010–2019", "complaint",
-           COMPLAINT_FIELDS, "unique_key", "created_date"),
-    Source("erm2-nwe9", "NYC 311 Service Requests, 2020–present", "complaint",
-           COMPLAINT_FIELDS, "unique_key", "created_date"),
-    Source("h9gi-nx95", "NYPD Motor Vehicle Collisions — Crashes", "collision",
-           COLLISION_FIELDS, "collision_id", "crash_date"),
-)
-BY_DATASET = {source.dataset: source for source in SOURCES}
-SAFE_ID = re.compile(r"[a-zA-Z0-9_-]{1,100}")
 
 
 def json_text(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-
-
-def source_link(dataset, identifier):
-    source = BY_DATASET[dataset]
-    if not SAFE_ID.fullmatch(identifier):
-        raise ValueError("Invalid source ID")
-    query = urlencode({"$where": f"{source.id_column}='{identifier}'", "$limit": 1})
-    return f"{source.resource}?{query}"
 
 
 def get_json(url):
@@ -90,7 +39,7 @@ def get_json(url):
                "--proto", "=https", "--proto-redir", "=https", "--retry", "3",
                "--retry-max-time", "120", "--connect-timeout", "15", "--max-time", "75",
                "--user-agent", "nyc-signal-review/1 (public-data refresh)",
-               "--header", "Accept: application/json"]
+               "--header", "Accept: application/json", "--header", "Cache-Control: no-cache"]
     header = b""
     if token := os.environ.get("NYC_OPEN_DATA_APP_TOKEN"):
         if not re.fullmatch(r"[A-Za-z0-9]+", token):
@@ -117,43 +66,62 @@ def publication(source, request=get_json):
     return datetime.fromtimestamp(edited, timezone.utc).isoformat()
 
 
-def where_clause(source, start, end):
-    scope = "borough='MANHATTAN'"
-    if source.kind == "complaint":
-        scope += " AND complaint_type='Traffic Signal Condition'"
-    return (f"{scope} AND {source.date_column}>='{start}T00:00:00'"
-            f" AND {source.date_column}<'{end}T00:00:00'")
+class StalePage(ValueError):
+    """A page disagrees with another response for the same period."""
 
 
-def fetch_period(source, start, end, request=get_json):
-    where = where_clause(source, start, end)
-
-    def query(**params):
-        return request(f"{source.resource}?{urlencode({'$where': where, **params})}")
-
-    expected = int(query(**{"$select": "count(*) AS n"})[0]["n"])
-    if not expected:
-        raise ValueError(f"Empty expected {source.dataset} slice {start} through {end}")
+def fetch_pages(source, start, end, count, order, query):
+    expected = int(count["n"])
     records = []
     previous_key = ("", "")
     for offset in range(0, expected, PAGE_SIZE):
-        page = query(**{"$select": ",".join(source.fields),
-                        "$order": f"{source.date_column},{source.id_column}",
+        page = query(**{"$select": ",".join(source.fields), "$order": order,
                         "$limit": PAGE_SIZE, "$offset": offset})
-        if not isinstance(page, list) or len(page) != min(PAGE_SIZE, expected - offset):
-            raise ValueError(f"Incomplete or changed page for {source.dataset} from {start}, offset {offset}")
+        length = min(PAGE_SIZE, expected - offset)
+        if not isinstance(page, list) or len(page) != length:
+            actual = len(page) if isinstance(page, list) else "invalid response"
+            raise StalePage(f"Incomplete page at offset {offset}: expected {length}, received {actual}.")
         for record in page:
             key = (record[source.date_column], record[source.id_column])
             if key <= previous_key:
-                raise ValueError(f"Duplicate or unordered API rows for {source.dataset} from {start}")
+                raise StalePage(f"Duplicate or unordered API rows at offset {offset}.")
             if (not SAFE_ID.fullmatch(key[1]) or not start <= date.fromisoformat(key[0][:10]) < end
                     or record.get("borough") != "MANHATTAN"
                     or (source.kind == "complaint" and record.get("complaint_type") != "Traffic Signal Condition")):
                 raise ValueError(f"Invalid or out-of-scope API row for {source.dataset}: {key}")
             previous_key = key
             records.append(record)
-    print(f"{source.dataset} {start}–{end} · {len(records):,} rows", flush=True)
+    if previous_key[0] != count["latest"]:
+        raise StalePage("Latest event differs from the API aggregate.")
     return records
+
+
+def fetch_period(source, start, end, request=get_json, *, reconcile=False):
+    where = where_clause(source, start, end)
+
+    def query(**params):
+        return request(f"{source.resource}?{urlencode({'$where': where, **params})}")
+
+    date_column, id_column = source.date_column, source.id_column
+    aggregate = f"count(*) AS n,max({date_column}) AS latest"
+    cross_check = f"max({date_column}) AS latest,count(*) AS n"
+    orders = (f"{date_column},{id_column}", f"{date_column} ASC,{id_column} ASC")
+    for attempt, order in enumerate(orders):
+        try:
+            count = query(**{"$select": aggregate})[0]
+            if not int(count["n"]):
+                raise ValueError(f"Empty expected {source.dataset} slice {start} through {end}")
+            records = fetch_pages(source, start, end, count, order, query)
+            if reconcile and query(**{"$select": cross_check})[0] != count:
+                raise StalePage("The API gave conflicting counts or last event times.")
+            print(f"{source.dataset} {start}–{end} · {len(records):,} rows", flush=True)
+            return records
+        except StalePage as exc:
+            if attempt:
+                raise StalePage(f"{source.dataset} {start}–{end}: {exc}") from exc
+            # The portal can cache equivalent query strings independently.
+            # Restart the full interval instead of mixing pages from two queries.
+            print(f"{source.dataset} {start}–{end}: {exc} Retrying pages.", flush=True)
 
 
 def periods(source, start, end):
@@ -173,7 +141,8 @@ def download(start, end):
     before = {source.dataset: publication(source) for source in active}
     collected = defaultdict(list)
     with ThreadPoolExecutor(max_workers=5) as pool:
-        jobs = [pool.submit(fetch_period, *item) for item in work]
+        jobs = [pool.submit(fetch_period, source, first, last, reconcile=last == end)
+                for source, first, last in work]
         for (source, _, _), job in zip(work, jobs, strict=True):
             collected[source.dataset].extend(job.result())
     for source in active:
@@ -224,10 +193,10 @@ def prepare(inputs, start, end):
             if not point:
                 quality[f"{source.kind}_missing_or_out_of_range_coordinates"] += 1
             if source.kind == "collision":
-                for field in COLLISION_FIELDS[7:15]:
+                for field in SEVERITY_FIELDS:
                     if record.get(field) is not None and not re.fullmatch(r"\d+", str(record[field])):
                         raise ValueError(f"Invalid severity value for collision {identifier}: {field}")
-                if not all(field in record for field in COLLISION_FIELDS[7:9]):
+                if not all(record.get(field) is not None for field in PERSON_TOTALS):
                     quality["collision_missing_severity"] += 1
             state, pair, label, reason = reported_pair(record, source.kind)
             if point and pair:

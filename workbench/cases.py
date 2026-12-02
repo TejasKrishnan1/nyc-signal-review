@@ -5,7 +5,7 @@ from collections import Counter
 from contextlib import closing
 from datetime import date, timedelta
 
-from .refresh import SAFE_ID, source_link
+from .sources import SAFE_ID, source_link
 from .storage import REVIEW_STATES, manifest, review_db, utc_now
 
 QUEUE_SIZE = 12

@@ -11,7 +11,9 @@ from urllib.parse import parse_qs, urlsplit
 from workbench.cases import case, queue, record_view, save_review
 from workbench.evaluate import evaluate
 from workbench.locations import coordinate_conflicts, reported_pair, street_key
-from workbench.refresh import SOURCES, build_snapshot, fetch_period, refresh, source_link
+from workbench.pages import day
+from workbench.refresh import build_snapshot, fetch_period, refresh
+from workbench.sources import SOURCES, source_link
 from workbench.seed import pack, restore_seed
 from workbench.reports import case_summary, full_report
 from workbench.storage import manifest, readonly
@@ -42,6 +44,10 @@ def inputs(complaints, collisions):
 
 
 class LocationChecks(unittest.TestCase):
+    def test_dates_use_new_york_for_publisher_timestamps(self):
+        self.assertEqual(day("2026-12-02T02:45:10+00:00"), "Dec 1, 2026")
+        self.assertEqual(day("2026-12-01", inclusive_end=True), "Nov 30, 2026")
+
     def test_normalized_pair_uses_explicit_source_fields(self):
         one = reported_pair(complaint("1", "2022-01-03", second="42ND STREET WEST"), "complaint")
         two = reported_pair(collision("c", "2022-01-03"), "collision")
@@ -79,16 +85,42 @@ class DataChecks(unittest.TestCase):
         return build_snapshot(self.target, inputs(self.complaints, self.collisions), START, END)
 
     def test_pagination_count_mismatch_and_duplicate_validation(self):
-        fake = [{"n": "2"}], self.complaints
+        count = [{"n": "2"}]
+        fake = (count, self.complaints, count, self.complaints)
         with patch("workbench.refresh.PAGE_SIZE", 2):
             with self.assertRaisesRegex(ValueError, "Incomplete"):
                 fetch_period(COMPLAINT, START, END, side_effect_request(fake))
-        duplicate = ([{"n": "2"}], [*self.complaints, *self.complaints])
+        duplicate_rows = self.complaints * 2
+        duplicate = (count, duplicate_rows, count, duplicate_rows)
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             fetch_period(COMPLAINT, START, END, side_effect_request(duplicate))
         out_of_scope = ([{"n": "1"}], [{**self.complaints[0], "borough": "QUEENS"}])
         with self.assertRaisesRegex(ValueError, "out-of-scope"):
             fetch_period(COMPLAINT, START, END, side_effect_request(out_of_scope))
+
+    def test_fetch_restarts_period_when_a_cached_page_disagrees(self):
+        rows = self.complaints + [complaint("2", "2022-12-27"), complaint("3", "2022-12-28")]
+        count = [{"n": "3", "latest": rows[-1]["created_date"]}]
+        responses = iter((count, rows[:2], [], count, rows[:2], rows[2:]))
+        queries = []
+
+        def request(url):
+            queries.append(parse_qs(urlsplit(url).query))
+            return next(responses)
+
+        with patch("workbench.refresh.PAGE_SIZE", 2):
+            self.assertEqual(fetch_period(COMPLAINT, START, END, request), rows)
+        self.assertEqual([query["$offset"][0] for query in queries if "$offset" in query],
+                         ["0", "2", "0", "2"])
+        self.assertEqual(queries[-1]["$order"], ["created_date ASC,unique_key ASC"])
+
+    def test_reconcile_rejects_coherently_stale_pages_for_the_latest_interval(self):
+        rows = self.complaints + [complaint("2", "2022-12-27")]
+        old = [{"n": "1", "latest": rows[0]["created_date"]}]
+        new = [{"n": "2", "latest": rows[1]["created_date"]}]
+        replies = (old, rows[:1], new, new, rows, new)
+        self.assertEqual(fetch_period(COMPLAINT, START, END, side_effect_request(replies),
+                                      reconcile=True), rows)
 
     def test_portable_bundle_restores_the_same_records_and_manifest(self):
         self.build()

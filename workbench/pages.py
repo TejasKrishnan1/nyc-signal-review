@@ -1,8 +1,9 @@
 """HTML for the review queue, case file, and data page."""
 
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from html import escape
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from .storage import REVIEW_STATES
 
@@ -47,8 +48,13 @@ def hidden(fields):
                    for key, value in fields.items() if value)
 
 
+def local_time(value):
+    parsed = datetime.fromisoformat(value)
+    return parsed.astimezone(ZoneInfo("America/New_York")) if parsed.tzinfo else parsed
+
+
 def day(value, inclusive_end=False):
-    parsed = date.fromisoformat(value[:10])
+    parsed = local_time(value).date()
     if inclusive_end:
         parsed -= timedelta(days=1)
     return f"{parsed:%b} {parsed.day}, {parsed.year}"
@@ -177,7 +183,7 @@ def notes_panel(data, params, token, message, draft):
     selected = draft.get("state") or (entries[0]["state"] if entries else REVIEW_STATES[0])
     rows = "".join(
         f'<article class="history-item"><strong>{escape(entry["state"])}</strong>'
-        f'<time>{escape(entry["created"].replace("T", " ", 1))}</time>'
+        f'<time datetime="{escape(entry["created"])}">{local_time(entry["created"]):%Y-%m-%d %H:%M %Z}</time>'
         f'<p>{escape(entry["note"])}</p></article>' for entry in entries
     ) or '<p class="muted">No notes yet.</p>'
     status = f'<p class="notice" role="status">{escape(message)}</p>' if message else ""
@@ -281,10 +287,12 @@ def data_page(meta, evaluation, window, warning=""):
         ])
         study = f"""<section class="card">
   <h2>Retrospective shortlist comparison</h2>
-  <p>{evaluation['weeks']} test weeks and {evaluation['capacity']} locations per week.
-     Each rule used the same {evaluation['matched_rows']:,} location-weeks.</p>
+  <p>{evaluation['weeks']} test weeks from {day(evaluation['test_start'])} through
+     {day(evaluation['test_end_exclusive'], inclusive_end=True)}. Each rule used the same
+     {evaluation['matched_rows']:,} location-weeks and {evaluation['capacity']} locations per week.</p>
   {results}
-  <p>The complaint-change rule captured fewer collisions than eight-week collision history.</p>
+  <p>The complaint-change rule captured fewer collisions than eight-week collision history.
+     The study used the snapshot captured {day(evaluation['capture'])}.</p>
   <p>{link('/evaluation.json', 'Download weekly results')} ·
      {link('https://github.com/satviks05/datathon-2026', 'Original NYC in Motion study')}</p>
 </section>"""
