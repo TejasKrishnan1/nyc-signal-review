@@ -1,0 +1,2229 @@
+{
+  "capture": "2026-12-01T21:13:02+00:00",
+  "source_hashes": {
+    "76ig-c548": "d4e48ce1bdeaabec60abbb475225273f0ec8ea7b2a9d0ca81c665f5763eb03e1",
+    "erm2-nwe9": "4cc8e522784db6e760028d4e3e83850ac6347e52b29c195f1b6d90818330390b",
+    "h9gi-nx95": "ebe1b1d5b645c4dbe645bca6791dab6e86ae0920a40208c7273751909acefcb3"
+  },
+  "census_start": "2022-01-03",
+  "test_start": "2023-01-02",
+  "test_end_exclusive": "2026-10-26",
+  "capacity": 50,
+  "weeks": 199,
+  "locations": 3272,
+  "matched_rows": 651128,
+  "eligible_collisions": 25201,
+  "all_collisions": 50550,
+  "methods": {
+    "persistence": {
+      "rule": "Previous week’s collision count",
+      "captured": 899,
+      "eligible_coverage_pct": 3.567319,
+      "all_coverage_pct": 1.778437
+    },
+    "rolling": {
+      "rule": "Mean collision count over the previous eight weeks",
+      "captured": 1541,
+      "eligible_coverage_pct": 6.114837,
+      "all_coverage_pct": 3.048467
+    },
+    "complaint_change": {
+      "rule": "Eight-week collision mean plus 0.25 × positive weekly complaint change",
+      "captured": 1159,
+      "eligible_coverage_pct": 4.599024,
+      "all_coverage_pct": 2.292779
+    }
+  },
+  "weekly": [
+    {
+      "week": "2023-01-02",
+      "matched_rows": 3272,
+      "all_collisions": 181,
+      "eligible_collisions": 102,
+      "captured": {
+        "persistence": 3,
+        "rolling": 10,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2023-01-09",
+      "matched_rows": 3272,
+      "all_collisions": 180,
+      "eligible_collisions": 88,
+      "captured": {
+        "persistence": 4,
+        "rolling": 8,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-01-16",
+      "matched_rows": 3272,
+      "all_collisions": 195,
+      "eligible_collisions": 99,
+      "captured": {
+        "persistence": 7,
+        "rolling": 8,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-01-23",
+      "matched_rows": 3272,
+      "all_collisions": 198,
+      "eligible_collisions": 115,
+      "captured": {
+        "persistence": 5,
+        "rolling": 9,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2023-01-30",
+      "matched_rows": 3272,
+      "all_collisions": 183,
+      "eligible_collisions": 88,
+      "captured": {
+        "persistence": 3,
+        "rolling": 7,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-02-06",
+      "matched_rows": 3272,
+      "all_collisions": 177,
+      "eligible_collisions": 88,
+      "captured": {
+        "persistence": 4,
+        "rolling": 3,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2023-02-13",
+      "matched_rows": 3272,
+      "all_collisions": 195,
+      "eligible_collisions": 108,
+      "captured": {
+        "persistence": 3,
+        "rolling": 4,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-02-20",
+      "matched_rows": 3272,
+      "all_collisions": 186,
+      "eligible_collisions": 104,
+      "captured": {
+        "persistence": 2,
+        "rolling": 5,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-02-27",
+      "matched_rows": 3272,
+      "all_collisions": 210,
+      "eligible_collisions": 137,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2023-03-06",
+      "matched_rows": 3272,
+      "all_collisions": 223,
+      "eligible_collisions": 126,
+      "captured": {
+        "persistence": 0,
+        "rolling": 7,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-03-13",
+      "matched_rows": 3272,
+      "all_collisions": 251,
+      "eligible_collisions": 139,
+      "captured": {
+        "persistence": 3,
+        "rolling": 10,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2023-03-20",
+      "matched_rows": 3272,
+      "all_collisions": 207,
+      "eligible_collisions": 117,
+      "captured": {
+        "persistence": 4,
+        "rolling": 6,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2023-03-27",
+      "matched_rows": 3272,
+      "all_collisions": 224,
+      "eligible_collisions": 115,
+      "captured": {
+        "persistence": 2,
+        "rolling": 6,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2023-04-03",
+      "matched_rows": 3272,
+      "all_collisions": 180,
+      "eligible_collisions": 97,
+      "captured": {
+        "persistence": 3,
+        "rolling": 9,
+        "complaint_change": 10
+      }
+    },
+    {
+      "week": "2023-04-10",
+      "matched_rows": 3272,
+      "all_collisions": 206,
+      "eligible_collisions": 111,
+      "captured": {
+        "persistence": 4,
+        "rolling": 8,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2023-04-17",
+      "matched_rows": 3272,
+      "all_collisions": 233,
+      "eligible_collisions": 121,
+      "captured": {
+        "persistence": 8,
+        "rolling": 6,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-04-24",
+      "matched_rows": 3272,
+      "all_collisions": 251,
+      "eligible_collisions": 157,
+      "captured": {
+        "persistence": 6,
+        "rolling": 11,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2023-05-01",
+      "matched_rows": 3272,
+      "all_collisions": 242,
+      "eligible_collisions": 134,
+      "captured": {
+        "persistence": 4,
+        "rolling": 8,
+        "complaint_change": 10
+      }
+    },
+    {
+      "week": "2023-05-08",
+      "matched_rows": 3272,
+      "all_collisions": 250,
+      "eligible_collisions": 134,
+      "captured": {
+        "persistence": 3,
+        "rolling": 6,
+        "complaint_change": 1
+      }
+    },
+    {
+      "week": "2023-05-15",
+      "matched_rows": 3272,
+      "all_collisions": 296,
+      "eligible_collisions": 167,
+      "captured": {
+        "persistence": 6,
+        "rolling": 19,
+        "complaint_change": 18
+      }
+    },
+    {
+      "week": "2023-05-22",
+      "matched_rows": 3272,
+      "all_collisions": 232,
+      "eligible_collisions": 131,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-05-29",
+      "matched_rows": 3272,
+      "all_collisions": 237,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 4,
+        "rolling": 3,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2023-06-05",
+      "matched_rows": 3272,
+      "all_collisions": 258,
+      "eligible_collisions": 124,
+      "captured": {
+        "persistence": 5,
+        "rolling": 5,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2023-06-12",
+      "matched_rows": 3272,
+      "all_collisions": 274,
+      "eligible_collisions": 150,
+      "captured": {
+        "persistence": 9,
+        "rolling": 16,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-06-19",
+      "matched_rows": 3272,
+      "all_collisions": 254,
+      "eligible_collisions": 127,
+      "captured": {
+        "persistence": 2,
+        "rolling": 4,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-06-26",
+      "matched_rows": 3272,
+      "all_collisions": 226,
+      "eligible_collisions": 121,
+      "captured": {
+        "persistence": 6,
+        "rolling": 5,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2023-07-03",
+      "matched_rows": 3272,
+      "all_collisions": 209,
+      "eligible_collisions": 110,
+      "captured": {
+        "persistence": 2,
+        "rolling": 10,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-07-10",
+      "matched_rows": 3272,
+      "all_collisions": 224,
+      "eligible_collisions": 114,
+      "captured": {
+        "persistence": 7,
+        "rolling": 10,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-07-17",
+      "matched_rows": 3272,
+      "all_collisions": 225,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 2,
+        "rolling": 5,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-07-24",
+      "matched_rows": 3272,
+      "all_collisions": 223,
+      "eligible_collisions": 107,
+      "captured": {
+        "persistence": 1,
+        "rolling": 6,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-07-31",
+      "matched_rows": 3272,
+      "all_collisions": 230,
+      "eligible_collisions": 129,
+      "captured": {
+        "persistence": 2,
+        "rolling": 10,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-08-07",
+      "matched_rows": 3272,
+      "all_collisions": 221,
+      "eligible_collisions": 113,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2023-08-14",
+      "matched_rows": 3272,
+      "all_collisions": 233,
+      "eligible_collisions": 121,
+      "captured": {
+        "persistence": 2,
+        "rolling": 7,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-08-21",
+      "matched_rows": 3272,
+      "all_collisions": 217,
+      "eligible_collisions": 118,
+      "captured": {
+        "persistence": 1,
+        "rolling": 4,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2023-08-28",
+      "matched_rows": 3272,
+      "all_collisions": 249,
+      "eligible_collisions": 141,
+      "captured": {
+        "persistence": 6,
+        "rolling": 9,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-09-04",
+      "matched_rows": 3272,
+      "all_collisions": 237,
+      "eligible_collisions": 131,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2023-09-11",
+      "matched_rows": 3272,
+      "all_collisions": 250,
+      "eligible_collisions": 132,
+      "captured": {
+        "persistence": 2,
+        "rolling": 7,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2023-09-18",
+      "matched_rows": 3272,
+      "all_collisions": 245,
+      "eligible_collisions": 140,
+      "captured": {
+        "persistence": 3,
+        "rolling": 6,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-09-25",
+      "matched_rows": 3272,
+      "all_collisions": 227,
+      "eligible_collisions": 144,
+      "captured": {
+        "persistence": 1,
+        "rolling": 4,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-10-02",
+      "matched_rows": 3272,
+      "all_collisions": 237,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 3,
+        "rolling": 7,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2023-10-09",
+      "matched_rows": 3272,
+      "all_collisions": 259,
+      "eligible_collisions": 146,
+      "captured": {
+        "persistence": 2,
+        "rolling": 11,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-10-16",
+      "matched_rows": 3272,
+      "all_collisions": 273,
+      "eligible_collisions": 146,
+      "captured": {
+        "persistence": 8,
+        "rolling": 6,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2023-10-23",
+      "matched_rows": 3272,
+      "all_collisions": 268,
+      "eligible_collisions": 150,
+      "captured": {
+        "persistence": 10,
+        "rolling": 17,
+        "complaint_change": 16
+      }
+    },
+    {
+      "week": "2023-10-30",
+      "matched_rows": 3272,
+      "all_collisions": 242,
+      "eligible_collisions": 139,
+      "captured": {
+        "persistence": 7,
+        "rolling": 13,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-11-06",
+      "matched_rows": 3272,
+      "all_collisions": 227,
+      "eligible_collisions": 124,
+      "captured": {
+        "persistence": 3,
+        "rolling": 11,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-11-13",
+      "matched_rows": 3272,
+      "all_collisions": 255,
+      "eligible_collisions": 143,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-11-20",
+      "matched_rows": 3272,
+      "all_collisions": 197,
+      "eligible_collisions": 119,
+      "captured": {
+        "persistence": 5,
+        "rolling": 9,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2023-11-27",
+      "matched_rows": 3272,
+      "all_collisions": 234,
+      "eligible_collisions": 144,
+      "captured": {
+        "persistence": 5,
+        "rolling": 9,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2023-12-04",
+      "matched_rows": 3272,
+      "all_collisions": 230,
+      "eligible_collisions": 103,
+      "captured": {
+        "persistence": 4,
+        "rolling": 6,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2023-12-11",
+      "matched_rows": 3272,
+      "all_collisions": 236,
+      "eligible_collisions": 129,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2023-12-18",
+      "matched_rows": 3272,
+      "all_collisions": 214,
+      "eligible_collisions": 107,
+      "captured": {
+        "persistence": 1,
+        "rolling": 3,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2023-12-25",
+      "matched_rows": 3272,
+      "all_collisions": 178,
+      "eligible_collisions": 100,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2024-01-01",
+      "matched_rows": 3272,
+      "all_collisions": 185,
+      "eligible_collisions": 94,
+      "captured": {
+        "persistence": 5,
+        "rolling": 7,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2024-01-08",
+      "matched_rows": 3272,
+      "all_collisions": 211,
+      "eligible_collisions": 112,
+      "captured": {
+        "persistence": 3,
+        "rolling": 4,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2024-01-15",
+      "matched_rows": 3272,
+      "all_collisions": 173,
+      "eligible_collisions": 104,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-01-22",
+      "matched_rows": 3272,
+      "all_collisions": 201,
+      "eligible_collisions": 115,
+      "captured": {
+        "persistence": 3,
+        "rolling": 5,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-01-29",
+      "matched_rows": 3272,
+      "all_collisions": 173,
+      "eligible_collisions": 103,
+      "captured": {
+        "persistence": 1,
+        "rolling": 6,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-02-05",
+      "matched_rows": 3272,
+      "all_collisions": 209,
+      "eligible_collisions": 118,
+      "captured": {
+        "persistence": 3,
+        "rolling": 5,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2024-02-12",
+      "matched_rows": 3272,
+      "all_collisions": 185,
+      "eligible_collisions": 106,
+      "captured": {
+        "persistence": 5,
+        "rolling": 6,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2024-02-19",
+      "matched_rows": 3272,
+      "all_collisions": 185,
+      "eligible_collisions": 98,
+      "captured": {
+        "persistence": 1,
+        "rolling": 4,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2024-02-26",
+      "matched_rows": 3272,
+      "all_collisions": 200,
+      "eligible_collisions": 124,
+      "captured": {
+        "persistence": 7,
+        "rolling": 14,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2024-03-04",
+      "matched_rows": 3272,
+      "all_collisions": 198,
+      "eligible_collisions": 112,
+      "captured": {
+        "persistence": 1,
+        "rolling": 5,
+        "complaint_change": 1
+      }
+    },
+    {
+      "week": "2024-03-11",
+      "matched_rows": 3272,
+      "all_collisions": 211,
+      "eligible_collisions": 116,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-03-18",
+      "matched_rows": 3272,
+      "all_collisions": 195,
+      "eligible_collisions": 105,
+      "captured": {
+        "persistence": 6,
+        "rolling": 9,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2024-03-25",
+      "matched_rows": 3272,
+      "all_collisions": 199,
+      "eligible_collisions": 108,
+      "captured": {
+        "persistence": 0,
+        "rolling": 2,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-04-01",
+      "matched_rows": 3272,
+      "all_collisions": 213,
+      "eligible_collisions": 116,
+      "captured": {
+        "persistence": 0,
+        "rolling": 5,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-04-08",
+      "matched_rows": 3272,
+      "all_collisions": 195,
+      "eligible_collisions": 110,
+      "captured": {
+        "persistence": 1,
+        "rolling": 7,
+        "complaint_change": 1
+      }
+    },
+    {
+      "week": "2024-04-15",
+      "matched_rows": 3272,
+      "all_collisions": 203,
+      "eligible_collisions": 113,
+      "captured": {
+        "persistence": 3,
+        "rolling": 10,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2024-04-22",
+      "matched_rows": 3272,
+      "all_collisions": 189,
+      "eligible_collisions": 106,
+      "captured": {
+        "persistence": 5,
+        "rolling": 5,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2024-04-29",
+      "matched_rows": 3272,
+      "all_collisions": 215,
+      "eligible_collisions": 123,
+      "captured": {
+        "persistence": 7,
+        "rolling": 11,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2024-05-06",
+      "matched_rows": 3272,
+      "all_collisions": 254,
+      "eligible_collisions": 136,
+      "captured": {
+        "persistence": 3,
+        "rolling": 1,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-05-13",
+      "matched_rows": 3272,
+      "all_collisions": 233,
+      "eligible_collisions": 136,
+      "captured": {
+        "persistence": 1,
+        "rolling": 4,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-05-20",
+      "matched_rows": 3272,
+      "all_collisions": 264,
+      "eligible_collisions": 158,
+      "captured": {
+        "persistence": 6,
+        "rolling": 3,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2024-05-27",
+      "matched_rows": 3272,
+      "all_collisions": 213,
+      "eligible_collisions": 127,
+      "captured": {
+        "persistence": 8,
+        "rolling": 11,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2024-06-03",
+      "matched_rows": 3272,
+      "all_collisions": 267,
+      "eligible_collisions": 139,
+      "captured": {
+        "persistence": 7,
+        "rolling": 4,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2024-06-10",
+      "matched_rows": 3272,
+      "all_collisions": 220,
+      "eligible_collisions": 121,
+      "captured": {
+        "persistence": 4,
+        "rolling": 10,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2024-06-17",
+      "matched_rows": 3272,
+      "all_collisions": 242,
+      "eligible_collisions": 118,
+      "captured": {
+        "persistence": 7,
+        "rolling": 6,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2024-06-24",
+      "matched_rows": 3272,
+      "all_collisions": 268,
+      "eligible_collisions": 138,
+      "captured": {
+        "persistence": 4,
+        "rolling": 4,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-07-01",
+      "matched_rows": 3272,
+      "all_collisions": 189,
+      "eligible_collisions": 104,
+      "captured": {
+        "persistence": 8,
+        "rolling": 6,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-07-08",
+      "matched_rows": 3272,
+      "all_collisions": 185,
+      "eligible_collisions": 96,
+      "captured": {
+        "persistence": 4,
+        "rolling": 8,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2024-07-15",
+      "matched_rows": 3272,
+      "all_collisions": 237,
+      "eligible_collisions": 133,
+      "captured": {
+        "persistence": 6,
+        "rolling": 8,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-07-22",
+      "matched_rows": 3272,
+      "all_collisions": 212,
+      "eligible_collisions": 121,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-07-29",
+      "matched_rows": 3272,
+      "all_collisions": 217,
+      "eligible_collisions": 126,
+      "captured": {
+        "persistence": 4,
+        "rolling": 8,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-08-05",
+      "matched_rows": 3272,
+      "all_collisions": 251,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 7,
+        "rolling": 6,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-08-12",
+      "matched_rows": 3272,
+      "all_collisions": 226,
+      "eligible_collisions": 131,
+      "captured": {
+        "persistence": 5,
+        "rolling": 6,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-08-19",
+      "matched_rows": 3272,
+      "all_collisions": 195,
+      "eligible_collisions": 108,
+      "captured": {
+        "persistence": 2,
+        "rolling": 4,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2024-08-26",
+      "matched_rows": 3272,
+      "all_collisions": 236,
+      "eligible_collisions": 130,
+      "captured": {
+        "persistence": 8,
+        "rolling": 13,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2024-09-02",
+      "matched_rows": 3272,
+      "all_collisions": 226,
+      "eligible_collisions": 130,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-09-09",
+      "matched_rows": 3272,
+      "all_collisions": 262,
+      "eligible_collisions": 146,
+      "captured": {
+        "persistence": 2,
+        "rolling": 8,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-09-16",
+      "matched_rows": 3272,
+      "all_collisions": 251,
+      "eligible_collisions": 130,
+      "captured": {
+        "persistence": 5,
+        "rolling": 8,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2024-09-23",
+      "matched_rows": 3272,
+      "all_collisions": 245,
+      "eligible_collisions": 136,
+      "captured": {
+        "persistence": 4,
+        "rolling": 7,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2024-09-30",
+      "matched_rows": 3272,
+      "all_collisions": 208,
+      "eligible_collisions": 102,
+      "captured": {
+        "persistence": 4,
+        "rolling": 6,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2024-10-07",
+      "matched_rows": 3272,
+      "all_collisions": 257,
+      "eligible_collisions": 152,
+      "captured": {
+        "persistence": 6,
+        "rolling": 7,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-10-14",
+      "matched_rows": 3272,
+      "all_collisions": 254,
+      "eligible_collisions": 129,
+      "captured": {
+        "persistence": 5,
+        "rolling": 3,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-10-21",
+      "matched_rows": 3272,
+      "all_collisions": 262,
+      "eligible_collisions": 141,
+      "captured": {
+        "persistence": 6,
+        "rolling": 3,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2024-10-28",
+      "matched_rows": 3272,
+      "all_collisions": 295,
+      "eligible_collisions": 178,
+      "captured": {
+        "persistence": 6,
+        "rolling": 11,
+        "complaint_change": 14
+      }
+    },
+    {
+      "week": "2024-11-04",
+      "matched_rows": 3272,
+      "all_collisions": 277,
+      "eligible_collisions": 162,
+      "captured": {
+        "persistence": 10,
+        "rolling": 9,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2024-11-11",
+      "matched_rows": 3272,
+      "all_collisions": 268,
+      "eligible_collisions": 146,
+      "captured": {
+        "persistence": 5,
+        "rolling": 12,
+        "complaint_change": 12
+      }
+    },
+    {
+      "week": "2024-11-18",
+      "matched_rows": 3272,
+      "all_collisions": 275,
+      "eligible_collisions": 161,
+      "captured": {
+        "persistence": 7,
+        "rolling": 9,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2024-11-25",
+      "matched_rows": 3272,
+      "all_collisions": 224,
+      "eligible_collisions": 126,
+      "captured": {
+        "persistence": 2,
+        "rolling": 8,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-12-02",
+      "matched_rows": 3272,
+      "all_collisions": 276,
+      "eligible_collisions": 140,
+      "captured": {
+        "persistence": 3,
+        "rolling": 7,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2024-12-09",
+      "matched_rows": 3272,
+      "all_collisions": 324,
+      "eligible_collisions": 191,
+      "captured": {
+        "persistence": 10,
+        "rolling": 10,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2024-12-16",
+      "matched_rows": 3272,
+      "all_collisions": 283,
+      "eligible_collisions": 148,
+      "captured": {
+        "persistence": 5,
+        "rolling": 5,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2024-12-23",
+      "matched_rows": 3272,
+      "all_collisions": 198,
+      "eligible_collisions": 117,
+      "captured": {
+        "persistence": 5,
+        "rolling": 10,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2024-12-30",
+      "matched_rows": 3272,
+      "all_collisions": 212,
+      "eligible_collisions": 109,
+      "captured": {
+        "persistence": 8,
+        "rolling": 6,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-01-06",
+      "matched_rows": 3272,
+      "all_collisions": 215,
+      "eligible_collisions": 108,
+      "captured": {
+        "persistence": 5,
+        "rolling": 8,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2025-01-13",
+      "matched_rows": 3272,
+      "all_collisions": 215,
+      "eligible_collisions": 104,
+      "captured": {
+        "persistence": 5,
+        "rolling": 6,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2025-01-20",
+      "matched_rows": 3272,
+      "all_collisions": 168,
+      "eligible_collisions": 97,
+      "captured": {
+        "persistence": 7,
+        "rolling": 4,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-01-27",
+      "matched_rows": 3272,
+      "all_collisions": 201,
+      "eligible_collisions": 91,
+      "captured": {
+        "persistence": 3,
+        "rolling": 4,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-02-03",
+      "matched_rows": 3272,
+      "all_collisions": 226,
+      "eligible_collisions": 112,
+      "captured": {
+        "persistence": 2,
+        "rolling": 6,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-02-10",
+      "matched_rows": 3272,
+      "all_collisions": 241,
+      "eligible_collisions": 127,
+      "captured": {
+        "persistence": 6,
+        "rolling": 10,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-02-17",
+      "matched_rows": 3272,
+      "all_collisions": 179,
+      "eligible_collisions": 92,
+      "captured": {
+        "persistence": 3,
+        "rolling": 5,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-02-24",
+      "matched_rows": 3272,
+      "all_collisions": 210,
+      "eligible_collisions": 113,
+      "captured": {
+        "persistence": 3,
+        "rolling": 4,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2025-03-03",
+      "matched_rows": 3272,
+      "all_collisions": 229,
+      "eligible_collisions": 107,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-03-10",
+      "matched_rows": 3272,
+      "all_collisions": 235,
+      "eligible_collisions": 124,
+      "captured": {
+        "persistence": 6,
+        "rolling": 8,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2025-03-17",
+      "matched_rows": 3272,
+      "all_collisions": 256,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 10,
+        "rolling": 12,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2025-03-24",
+      "matched_rows": 3272,
+      "all_collisions": 248,
+      "eligible_collisions": 130,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2025-03-31",
+      "matched_rows": 3272,
+      "all_collisions": 259,
+      "eligible_collisions": 125,
+      "captured": {
+        "persistence": 3,
+        "rolling": 9,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-04-07",
+      "matched_rows": 3272,
+      "all_collisions": 261,
+      "eligible_collisions": 156,
+      "captured": {
+        "persistence": 4,
+        "rolling": 11,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-04-14",
+      "matched_rows": 3272,
+      "all_collisions": 221,
+      "eligible_collisions": 115,
+      "captured": {
+        "persistence": 1,
+        "rolling": 6,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-04-21",
+      "matched_rows": 3272,
+      "all_collisions": 313,
+      "eligible_collisions": 161,
+      "captured": {
+        "persistence": 11,
+        "rolling": 12,
+        "complaint_change": 10
+      }
+    },
+    {
+      "week": "2025-04-28",
+      "matched_rows": 3272,
+      "all_collisions": 316,
+      "eligible_collisions": 150,
+      "captured": {
+        "persistence": 2,
+        "rolling": 7,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-05-05",
+      "matched_rows": 3272,
+      "all_collisions": 336,
+      "eligible_collisions": 161,
+      "captured": {
+        "persistence": 7,
+        "rolling": 7,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2025-05-12",
+      "matched_rows": 3272,
+      "all_collisions": 318,
+      "eligible_collisions": 156,
+      "captured": {
+        "persistence": 3,
+        "rolling": 4,
+        "complaint_change": 1
+      }
+    },
+    {
+      "week": "2025-05-19",
+      "matched_rows": 3272,
+      "all_collisions": 321,
+      "eligible_collisions": 162,
+      "captured": {
+        "persistence": 5,
+        "rolling": 13,
+        "complaint_change": 10
+      }
+    },
+    {
+      "week": "2025-05-26",
+      "matched_rows": 3272,
+      "all_collisions": 313,
+      "eligible_collisions": 141,
+      "captured": {
+        "persistence": 5,
+        "rolling": 15,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-06-02",
+      "matched_rows": 3272,
+      "all_collisions": 331,
+      "eligible_collisions": 156,
+      "captured": {
+        "persistence": 9,
+        "rolling": 11,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-06-09",
+      "matched_rows": 3272,
+      "all_collisions": 306,
+      "eligible_collisions": 135,
+      "captured": {
+        "persistence": 4,
+        "rolling": 7,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2025-06-16",
+      "matched_rows": 3272,
+      "all_collisions": 284,
+      "eligible_collisions": 122,
+      "captured": {
+        "persistence": 5,
+        "rolling": 8,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-06-23",
+      "matched_rows": 3272,
+      "all_collisions": 306,
+      "eligible_collisions": 144,
+      "captured": {
+        "persistence": 6,
+        "rolling": 11,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2025-06-30",
+      "matched_rows": 3272,
+      "all_collisions": 285,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 7,
+        "rolling": 9,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2025-07-07",
+      "matched_rows": 3272,
+      "all_collisions": 253,
+      "eligible_collisions": 101,
+      "captured": {
+        "persistence": 6,
+        "rolling": 8,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-07-14",
+      "matched_rows": 3272,
+      "all_collisions": 293,
+      "eligible_collisions": 140,
+      "captured": {
+        "persistence": 5,
+        "rolling": 9,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2025-07-21",
+      "matched_rows": 3272,
+      "all_collisions": 304,
+      "eligible_collisions": 125,
+      "captured": {
+        "persistence": 6,
+        "rolling": 9,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2025-07-28",
+      "matched_rows": 3272,
+      "all_collisions": 283,
+      "eligible_collisions": 118,
+      "captured": {
+        "persistence": 5,
+        "rolling": 11,
+        "complaint_change": 10
+      }
+    },
+    {
+      "week": "2025-08-04",
+      "matched_rows": 3272,
+      "all_collisions": 282,
+      "eligible_collisions": 133,
+      "captured": {
+        "persistence": 6,
+        "rolling": 15,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-08-11",
+      "matched_rows": 3272,
+      "all_collisions": 283,
+      "eligible_collisions": 129,
+      "captured": {
+        "persistence": 7,
+        "rolling": 7,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-08-18",
+      "matched_rows": 3272,
+      "all_collisions": 285,
+      "eligible_collisions": 137,
+      "captured": {
+        "persistence": 6,
+        "rolling": 12,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2025-08-25",
+      "matched_rows": 3272,
+      "all_collisions": 270,
+      "eligible_collisions": 117,
+      "captured": {
+        "persistence": 2,
+        "rolling": 3,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-09-01",
+      "matched_rows": 3272,
+      "all_collisions": 330,
+      "eligible_collisions": 141,
+      "captured": {
+        "persistence": 4,
+        "rolling": 8,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-09-08",
+      "matched_rows": 3272,
+      "all_collisions": 311,
+      "eligible_collisions": 136,
+      "captured": {
+        "persistence": 5,
+        "rolling": 7,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-09-15",
+      "matched_rows": 3272,
+      "all_collisions": 353,
+      "eligible_collisions": 162,
+      "captured": {
+        "persistence": 4,
+        "rolling": 9,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-09-22",
+      "matched_rows": 3272,
+      "all_collisions": 311,
+      "eligible_collisions": 143,
+      "captured": {
+        "persistence": 4,
+        "rolling": 12,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2025-09-29",
+      "matched_rows": 3272,
+      "all_collisions": 331,
+      "eligible_collisions": 167,
+      "captured": {
+        "persistence": 7,
+        "rolling": 13,
+        "complaint_change": 12
+      }
+    },
+    {
+      "week": "2025-10-06",
+      "matched_rows": 3272,
+      "all_collisions": 289,
+      "eligible_collisions": 127,
+      "captured": {
+        "persistence": 6,
+        "rolling": 6,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2025-10-13",
+      "matched_rows": 3272,
+      "all_collisions": 303,
+      "eligible_collisions": 132,
+      "captured": {
+        "persistence": 2,
+        "rolling": 8,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2025-10-20",
+      "matched_rows": 3272,
+      "all_collisions": 314,
+      "eligible_collisions": 131,
+      "captured": {
+        "persistence": 6,
+        "rolling": 7,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-10-27",
+      "matched_rows": 3272,
+      "all_collisions": 327,
+      "eligible_collisions": 169,
+      "captured": {
+        "persistence": 5,
+        "rolling": 6,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-11-03",
+      "matched_rows": 3272,
+      "all_collisions": 310,
+      "eligible_collisions": 145,
+      "captured": {
+        "persistence": 5,
+        "rolling": 9,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-11-10",
+      "matched_rows": 3272,
+      "all_collisions": 301,
+      "eligible_collisions": 131,
+      "captured": {
+        "persistence": 6,
+        "rolling": 6,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2025-11-17",
+      "matched_rows": 3272,
+      "all_collisions": 259,
+      "eligible_collisions": 115,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-11-24",
+      "matched_rows": 3272,
+      "all_collisions": 280,
+      "eligible_collisions": 140,
+      "captured": {
+        "persistence": 3,
+        "rolling": 4,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2025-12-01",
+      "matched_rows": 3272,
+      "all_collisions": 315,
+      "eligible_collisions": 139,
+      "captured": {
+        "persistence": 3,
+        "rolling": 10,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2025-12-08",
+      "matched_rows": 3272,
+      "all_collisions": 335,
+      "eligible_collisions": 166,
+      "captured": {
+        "persistence": 9,
+        "rolling": 10,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2025-12-15",
+      "matched_rows": 3272,
+      "all_collisions": 319,
+      "eligible_collisions": 136,
+      "captured": {
+        "persistence": 5,
+        "rolling": 10,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2025-12-22",
+      "matched_rows": 3272,
+      "all_collisions": 223,
+      "eligible_collisions": 112,
+      "captured": {
+        "persistence": 6,
+        "rolling": 3,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2025-12-29",
+      "matched_rows": 3272,
+      "all_collisions": 223,
+      "eligible_collisions": 111,
+      "captured": {
+        "persistence": 2,
+        "rolling": 4,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2026-01-05",
+      "matched_rows": 3272,
+      "all_collisions": 243,
+      "eligible_collisions": 125,
+      "captured": {
+        "persistence": 4,
+        "rolling": 6,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2026-01-12",
+      "matched_rows": 3272,
+      "all_collisions": 253,
+      "eligible_collisions": 129,
+      "captured": {
+        "persistence": 4,
+        "rolling": 9,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2026-01-19",
+      "matched_rows": 3272,
+      "all_collisions": 243,
+      "eligible_collisions": 117,
+      "captured": {
+        "persistence": 4,
+        "rolling": 6,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2026-01-26",
+      "matched_rows": 3272,
+      "all_collisions": 247,
+      "eligible_collisions": 92,
+      "captured": {
+        "persistence": 2,
+        "rolling": 4,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2026-02-02",
+      "matched_rows": 3272,
+      "all_collisions": 281,
+      "eligible_collisions": 119,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2026-02-09",
+      "matched_rows": 3272,
+      "all_collisions": 264,
+      "eligible_collisions": 117,
+      "captured": {
+        "persistence": 3,
+        "rolling": 9,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2026-02-16",
+      "matched_rows": 3272,
+      "all_collisions": 239,
+      "eligible_collisions": 90,
+      "captured": {
+        "persistence": 6,
+        "rolling": 6,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2026-02-23",
+      "matched_rows": 3272,
+      "all_collisions": 242,
+      "eligible_collisions": 94,
+      "captured": {
+        "persistence": 6,
+        "rolling": 5,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2026-03-02",
+      "matched_rows": 3272,
+      "all_collisions": 277,
+      "eligible_collisions": 140,
+      "captured": {
+        "persistence": 5,
+        "rolling": 12,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2026-03-09",
+      "matched_rows": 3272,
+      "all_collisions": 280,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 4,
+        "rolling": 6,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2026-03-16",
+      "matched_rows": 3272,
+      "all_collisions": 254,
+      "eligible_collisions": 94,
+      "captured": {
+        "persistence": 7,
+        "rolling": 9,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2026-03-23",
+      "matched_rows": 3272,
+      "all_collisions": 282,
+      "eligible_collisions": 118,
+      "captured": {
+        "persistence": 6,
+        "rolling": 17,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2026-03-30",
+      "matched_rows": 3272,
+      "all_collisions": 260,
+      "eligible_collisions": 117,
+      "captured": {
+        "persistence": 6,
+        "rolling": 13,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2026-04-06",
+      "matched_rows": 3272,
+      "all_collisions": 243,
+      "eligible_collisions": 103,
+      "captured": {
+        "persistence": 4,
+        "rolling": 4,
+        "complaint_change": 5
+      }
+    },
+    {
+      "week": "2026-04-13",
+      "matched_rows": 3272,
+      "all_collisions": 310,
+      "eligible_collisions": 134,
+      "captured": {
+        "persistence": 10,
+        "rolling": 12,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2026-04-20",
+      "matched_rows": 3272,
+      "all_collisions": 289,
+      "eligible_collisions": 133,
+      "captured": {
+        "persistence": 2,
+        "rolling": 6,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2026-04-27",
+      "matched_rows": 3272,
+      "all_collisions": 317,
+      "eligible_collisions": 143,
+      "captured": {
+        "persistence": 5,
+        "rolling": 25,
+        "complaint_change": 19
+      }
+    },
+    {
+      "week": "2026-05-04",
+      "matched_rows": 3272,
+      "all_collisions": 307,
+      "eligible_collisions": 135,
+      "captured": {
+        "persistence": 10,
+        "rolling": 10,
+        "complaint_change": 11
+      }
+    },
+    {
+      "week": "2026-05-11",
+      "matched_rows": 3272,
+      "all_collisions": 321,
+      "eligible_collisions": 134,
+      "captured": {
+        "persistence": 3,
+        "rolling": 10,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2026-05-18",
+      "matched_rows": 3272,
+      "all_collisions": 323,
+      "eligible_collisions": 122,
+      "captured": {
+        "persistence": 9,
+        "rolling": 13,
+        "complaint_change": 11
+      }
+    },
+    {
+      "week": "2026-05-25",
+      "matched_rows": 3272,
+      "all_collisions": 287,
+      "eligible_collisions": 121,
+      "captured": {
+        "persistence": 3,
+        "rolling": 14,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2026-06-01",
+      "matched_rows": 3272,
+      "all_collisions": 369,
+      "eligible_collisions": 150,
+      "captured": {
+        "persistence": 8,
+        "rolling": 7,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2026-06-08",
+      "matched_rows": 3272,
+      "all_collisions": 369,
+      "eligible_collisions": 164,
+      "captured": {
+        "persistence": 4,
+        "rolling": 5,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2026-06-15",
+      "matched_rows": 3272,
+      "all_collisions": 332,
+      "eligible_collisions": 135,
+      "captured": {
+        "persistence": 3,
+        "rolling": 6,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2026-06-22",
+      "matched_rows": 3272,
+      "all_collisions": 307,
+      "eligible_collisions": 134,
+      "captured": {
+        "persistence": 5,
+        "rolling": 6,
+        "complaint_change": 10
+      }
+    },
+    {
+      "week": "2026-06-29",
+      "matched_rows": 3272,
+      "all_collisions": 277,
+      "eligible_collisions": 119,
+      "captured": {
+        "persistence": 2,
+        "rolling": 7,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2026-07-06",
+      "matched_rows": 3272,
+      "all_collisions": 308,
+      "eligible_collisions": 122,
+      "captured": {
+        "persistence": 4,
+        "rolling": 10,
+        "complaint_change": 8
+      }
+    },
+    {
+      "week": "2026-07-13",
+      "matched_rows": 3272,
+      "all_collisions": 280,
+      "eligible_collisions": 110,
+      "captured": {
+        "persistence": 3,
+        "rolling": 9,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2026-07-20",
+      "matched_rows": 3272,
+      "all_collisions": 293,
+      "eligible_collisions": 118,
+      "captured": {
+        "persistence": 3,
+        "rolling": 5,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2026-07-27",
+      "matched_rows": 3272,
+      "all_collisions": 312,
+      "eligible_collisions": 122,
+      "captured": {
+        "persistence": 7,
+        "rolling": 10,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2026-08-03",
+      "matched_rows": 3272,
+      "all_collisions": 319,
+      "eligible_collisions": 138,
+      "captured": {
+        "persistence": 5,
+        "rolling": 7,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2026-08-10",
+      "matched_rows": 3272,
+      "all_collisions": 280,
+      "eligible_collisions": 116,
+      "captured": {
+        "persistence": 5,
+        "rolling": 9,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2026-08-17",
+      "matched_rows": 3272,
+      "all_collisions": 280,
+      "eligible_collisions": 120,
+      "captured": {
+        "persistence": 7,
+        "rolling": 5,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2026-08-24",
+      "matched_rows": 3272,
+      "all_collisions": 241,
+      "eligible_collisions": 104,
+      "captured": {
+        "persistence": 2,
+        "rolling": 8,
+        "complaint_change": 7
+      }
+    },
+    {
+      "week": "2026-08-31",
+      "matched_rows": 3272,
+      "all_collisions": 246,
+      "eligible_collisions": 89,
+      "captured": {
+        "persistence": 5,
+        "rolling": 7,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2026-09-07",
+      "matched_rows": 3272,
+      "all_collisions": 297,
+      "eligible_collisions": 128,
+      "captured": {
+        "persistence": 2,
+        "rolling": 4,
+        "complaint_change": 2
+      }
+    },
+    {
+      "week": "2026-09-14",
+      "matched_rows": 3272,
+      "all_collisions": 358,
+      "eligible_collisions": 160,
+      "captured": {
+        "persistence": 9,
+        "rolling": 16,
+        "complaint_change": 9
+      }
+    },
+    {
+      "week": "2026-09-21",
+      "matched_rows": 3272,
+      "all_collisions": 292,
+      "eligible_collisions": 120,
+      "captured": {
+        "persistence": 4,
+        "rolling": 4,
+        "complaint_change": 4
+      }
+    },
+    {
+      "week": "2026-09-28",
+      "matched_rows": 3272,
+      "all_collisions": 343,
+      "eligible_collisions": 146,
+      "captured": {
+        "persistence": 5,
+        "rolling": 10,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2026-10-05",
+      "matched_rows": 3272,
+      "all_collisions": 339,
+      "eligible_collisions": 164,
+      "captured": {
+        "persistence": 2,
+        "rolling": 10,
+        "complaint_change": 6
+      }
+    },
+    {
+      "week": "2026-10-12",
+      "matched_rows": 3272,
+      "all_collisions": 325,
+      "eligible_collisions": 134,
+      "captured": {
+        "persistence": 3,
+        "rolling": 8,
+        "complaint_change": 3
+      }
+    },
+    {
+      "week": "2026-10-19",
+      "matched_rows": 3272,
+      "all_collisions": 306,
+      "eligible_collisions": 144,
+      "captured": {
+        "persistence": 3,
+        "rolling": 4,
+        "complaint_change": 4
+      }
+    }
+  ],
+  "eligible_location_sha256": "057b1f8a0e47939cfd8964770845f5e6a84dcafb7a10f7128cd319598b0f3ee5"
+}
