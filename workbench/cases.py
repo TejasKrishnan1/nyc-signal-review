@@ -10,7 +10,7 @@ from .storage import REVIEW_STATES, manifest, review_db, utc_now
 
 QUEUE_SIZE = 12
 TIMELINE_SIZE = 20
-SCOPES = {"overlap": "state='matched' AND complaints>0 AND collisions>0",
+SCOPES = {"all": "1=1", "overlap": "state='matched' AND complaints>0 AND collisions>0",
           "matched": "state='matched'", "ambiguous": "state='ambiguous'",
           "unmatched": "state='unmatched'"}
 EVENT_LABELS = {
@@ -78,6 +78,19 @@ def queue(database, notes_path, scope, query, page):
     return page_result([dict(row) for row in rows], page, limit, count)
 
 
+def find_reference(database, value):
+    if not SAFE_ID.fullmatch(value):
+        return None
+    location = database.execute("SELECT id FROM location WHERE id=?", (value,)).fetchone()
+    if location:
+        return location["id"]
+    matches = database.execute(
+        "SELECT location_id FROM event WHERE kind='complaint' AND source_id=?"
+        " UNION SELECT location_id FROM event WHERE kind='collision' AND source_id=?", (value, value)
+    ).fetchall()
+    return matches[0]["location_id"] if len(matches) == 1 else None
+
+
 def review_history(notes_path, identifier):
     with closing(review_db(notes_path)) as database:
         return [dict(row) for row in database.execute(
@@ -92,7 +105,6 @@ def save_review(notes_path, identifier, label, state, note):
     with closing(review_db(notes_path)) as database, database:
         database.execute("INSERT INTO review(location_id,label,created,state,note) VALUES (?,?,?,?,?)",
                          (identifier, label, utc_now(), state, note.strip()))
-    return review_history(notes_path, identifier)
 
 
 def record_view(row):

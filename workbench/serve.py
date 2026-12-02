@@ -8,27 +8,30 @@ import secrets
 import sqlite3
 from contextlib import closing
 from datetime import date, datetime
+from html import escape
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
-from .cases import case, queue, save_review
+from . import pages
+from .cases import case, find_reference, queue, save_review
 from .seed import restore_seed
-from .storage import ROOT, RUNTIME, REVIEW_STATES, manifest, readonly, utc_now
+from .storage import ROOT, RUNTIME, manifest, readonly, utc_now
 
-STATIC = Path(__file__).with_name("static")
-ASSETS = {"/": ("index.html", "text/html"), "/styles.css": ("styles.css", "text/css"),
-          "/app.js": ("app.js", "text/javascript")}
-CASE_URL = re.compile(r"/api/cases/([A-Za-z0-9_-]{1,112})(/export|/review)?")
+CSS = Path(__file__).with_name("static") / "styles.css"
 EVALUATION = ROOT / "data" / "workbench" / "evaluation.json"
+CASE_ID = r"[A-Za-z0-9_-]{1,112}"
+CASE_DOWNLOAD = re.compile(rf"/case/({CASE_ID})\.md|/api/cases/({CASE_ID})/export")
 
 
-def freshness(meta):
+def window_label(meta):
     today = datetime.now(ZoneInfo("America/New_York")).date()
     days = (today - date.fromisoformat(meta["end_exclusive"])).days
-    return {"days_since_window_end": days, "state": "stale" if days > 62 else "recent"}
+    stale = " · older snapshot" if days > 62 else ""
+    through = pages.day(meta["end_exclusive"], inclusive_end=True)
+    return f'<span class="window">Records through {through}{stale}</span>'
 
 
 def summary(data):
@@ -76,13 +79,12 @@ def summary(data):
     return "\n".join(lines) + "\n"
 
 
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "NYCSignalReview"
 
-    def send_body(self, status, body, mime="application/json", filename=None):
-        if isinstance(body, (dict, list)):
-            body = json.dumps(body, ensure_ascii=False).encode()
-        elif isinstance(body, str):
+    def send_body(self, status, body, mime="text/html", filename=None):
+        if isinstance(body, str):
             body = body.encode()
         self.send_response(status)
         self.send_header("Content-Type", f"{mime}; charset=utf-8")
@@ -90,106 +92,162 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'self'; "
+                         "form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
         self.wfile.write(body)
 
-    def one(self, key, default):
-        return self.query.get(key, [default])[0]
+    def local_request(self):
+        hosts = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+        if self.headers.get("Host") in hosts:
+            return True
+        self.problem(HTTPStatus.FORBIDDEN, "Open the workbench using its loopback URL.")
+        return False
 
-    def page(self):
-        page = int(self.one("page", "1"))
-        if not 1 <= page <= 100_000:
-            raise ValueError("Page is outside the supported range.")
-        return page
+    def problem(self, status, message):
+        self.send_body(status, pages.layout("NYC Signal Review", "Cases", f"<p>{escape(message)}</p>"))
 
-    def do_GET(self):
-        self.dispatch()
-
-    def do_POST(self):
-        self.dispatch(write=True)
-
-    def dispatch(self, write=False):
-        # Reject non-loopback Host values to prevent DNS rebinding against the local review store.
-        expected = f"127.0.0.1:{self.server.server_port}"
-        if self.headers.get("Host") not in {expected, f"localhost:{self.server.server_port}"}:
-            self.send_body(HTTPStatus.FORBIDDEN, {"error": "Open the workbench using its loopback URL."})
-            return
+    def read_path(self):
         target = urlsplit(self.path)
         self.query = parse_qs(target.query)
+        return target.path
+
+    def first(self, key, default=""):
+        return self.query.get(key, [default])[0]
+
+    def browse_params(self):
+        params = {"scope": self.first("scope", "overlap"), "q": self.first("q")[:120].strip()}
+        for key, choices in (("scope", pages.SCOPES), ("view", pages.CASE_VIEWS), ("kind", pages.EVENT_FILTERS)):
+            value = self.first(key)
+            if value:
+                if value not in choices:
+                    raise ValueError(f"Unknown {key} filter.")
+                params[key] = value
+        for key in ("page", "events"):
+            if value := self.first(key):
+                number = int(value)
+                if not 1 <= number <= 100_000:
+                    raise ValueError("Page number is outside the supported range.")
+                params[key] = number
+        if identifier := self.first("case"):
+            if not re.fullmatch(CASE_ID, identifier):
+                raise ValueError("Invalid case ID.")
+            params["case"] = identifier
+        return params
+
+    def warning(self):
+        if self.server.attempt.is_file():
+            attempt = json.loads(self.server.attempt.read_text(encoding="utf-8"))
+            if attempt.get("state") == "failed":
+                return "The last refresh failed. The previous snapshot is still available."
+        return ""
+
+    def do_GET(self):
+        if not self.local_request():
+            return
+        path = self.read_path()
         try:
-            if not write and target.path in ASSETS:
-                file, mime = ASSETS[target.path]
-                self.send_body(HTTPStatus.OK, (STATIC / file).read_bytes(), mime)
-            elif target.path == "/api/info" and not write:
-                self.info()
-            elif target.path == "/api/manifest" and not write:
-                with closing(readonly(self.server.snapshot)) as database:
-                    data = manifest(database)
-                self.send_body(HTTPStatus.OK, data, filename="nyc-snapshot-provenance.json")
-            elif target.path == "/api/locations" and not write:
-                with closing(readonly(self.server.snapshot)) as database:
-                    result = queue(database, self.server.notes, self.one("scope", "overlap"),
-                                   self.one("q", "")[:120], self.page())
-                self.send_body(HTTPStatus.OK, result)
-            elif match := CASE_URL.fullmatch(target.path):
-                self.case_route(*match.groups(), write=write)
+            if path == "/styles.css":
+                self.send_body(HTTPStatus.OK, CSS.read_bytes(), "text/css")
+            elif path == "/evaluation.json" and EVALUATION.is_file():
+                self.send_body(HTTPStatus.OK, EVALUATION.read_bytes(), "application/json", "weekly-results.json")
+            elif path in {"/", "/data", "/provenance.json"} or CASE_DOWNLOAD.fullmatch(path):
+                self.read_evidence(path)
             else:
-                self.send_body(HTTPStatus.NOT_FOUND, {"error": "Page or endpoint not found."})
-        except (ValueError, UnicodeError) as exc:
-            self.send_body(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                self.problem(HTTPStatus.NOT_FOUND, "Page not found.")
+        except ValueError as exc:
+            self.problem(HTTPStatus.BAD_REQUEST, str(exc))
         except (OSError, sqlite3.Error) as exc:
             self.log_error("%s", exc)
-            self.send_body(HTTPStatus.SERVICE_UNAVAILABLE,
-                           {"error": "Evidence is unavailable. Check the local snapshot or run the refresh."})
+            self.problem(HTTPStatus.SERVICE_UNAVAILABLE, "The local snapshot could not be read.")
 
-    def info(self):
-        result = {"states": REVIEW_STATES, "review_token": self.server.token, "snapshot": None,
-                  "attempt": None, "evaluation": None}
-        if self.server.snapshot.is_file():
-            with closing(readonly(self.server.snapshot)) as database:
-                result["snapshot"] = manifest(database)
-            result["freshness"] = freshness(result["snapshot"])
-        if self.server.attempt.is_file():
-            result["attempt"] = json.loads(self.server.attempt.read_text(encoding="utf-8"))
-        if EVALUATION.is_file():
-            result["evaluation"] = json.loads(EVALUATION.read_text(encoding="utf-8"))
-            result["evaluation"].pop("weekly")
-        self.send_body(HTTPStatus.OK, result)
-
-    def case_route(self, identifier, action, write):
-        if (write and action != "/review") or (not write and action == "/review"):
-            self.send_body(HTTPStatus.METHOD_NOT_ALLOWED, {"error": "Unsupported case operation."})
+    def read_evidence(self, path):
+        if not self.server.snapshot.is_file():
+            self.problem(HTTPStatus.SERVICE_UNAVAILABLE,
+                         "Run python -m workbench.refresh to download evidence, then reload.")
             return
         with closing(readonly(self.server.snapshot)) as database:
-            if action == "/export":
-                data = case(database, self.server.notes, identifier, full=True)
+            if path == "/":
+                self.show_workbench(database, self.browse_params())
+            elif path == "/data":
+                meta = manifest(database)
+                evaluation = json.loads(EVALUATION.read_text(encoding="utf-8")) if EVALUATION.is_file() else None
+                body = pages.data_page(meta, evaluation, window_label(meta), self.warning())
+                self.send_body(HTTPStatus.OK, body)
+            elif path == "/provenance.json":
+                report = json.dumps(manifest(database), indent=2, ensure_ascii=False) + "\n"
+                self.send_body(HTTPStatus.OK, report, "application/json", "nyc-snapshot-provenance.json")
             else:
-                data = case(database, self.server.notes, identifier, self.one("kind", "all"), self.page())
-        if data is None:
-            self.send_body(HTTPStatus.NOT_FOUND, {"error": "This case ID does not exist in the current snapshot."})
-        elif write:
-            self.write_review(identifier, data["location"]["label"])
-        elif action == "/export":
-            self.send_body(HTTPStatus.OK, summary(data), "text/markdown", f"{identifier}-case.md")
-        else:
-            self.send_body(HTTPStatus.OK, data)
+                identifier = next(group for group in CASE_DOWNLOAD.fullmatch(path).groups() if group)
+                data = case(database, self.server.notes, identifier, full=True)
+                if data:
+                    self.send_body(HTTPStatus.OK, summary(data), "text/markdown", f"{identifier}-case.md")
+                else:
+                    self.problem(HTTPStatus.NOT_FOUND, "Case not found.")
 
-    def write_review(self, identifier, label):
-        if not hmac.compare_digest(self.headers.get("X-Review-Token", ""), self.server.token):
-            self.send_body(HTTPStatus.FORBIDDEN, {"error": "Reload the workbench before saving the note."})
+    def show_workbench(self, database, params, status=HTTPStatus.OK, message="", draft=None):
+        identifier = params.get("case")
+        if not identifier and params["scope"] in {"overlap", "all"}:
+            identifier = find_reference(database, params["q"])
+            if identifier:
+                params = params | {"scope": "all", "case": identifier}
+        entries = queue(database, self.server.notes, params["scope"], params["q"], params.get("page", 1))
+        if not identifier and entries["items"]:
+            identifier = entries["items"][0]["id"]
+        data = case(database, self.server.notes, identifier, params.get("kind", "all"),
+                    params.get("events", 1)) if identifier else None
+        if identifier and data is None:
+            message = "This case is unavailable in the current snapshot."
+            status = HTTPStatus.NOT_FOUND
+        if not message and self.first("saved") == "1" and data and data["reviews"]:
+            message = "Review saved."
+        body = pages.workbench(entries, data, params | {"case": identifier}, self.server.token,
+                               window_label(manifest(database)), self.warning(), message, draft)
+        self.send_body(status, body)
+
+    def do_POST(self):
+        if not self.local_request():
             return
+        if self.read_path() != "/review":
+            self.problem(HTTPStatus.NOT_FOUND, "Page not found.")
+            return
+        try:
+            self.submit_review()
+        except ValueError as exc:
+            self.problem(HTTPStatus.BAD_REQUEST, str(exc))
+        except (OSError, sqlite3.Error) as exc:
+            self.log_error("%s", exc)
+            self.problem(HTTPStatus.SERVICE_UNAVAILABLE, "The review could not be saved.")
+
+    def submit_review(self):
         length = int(self.headers.get("Content-Length", "0"))
-        if not 0 < length <= 32_000 or self.headers.get_content_type() != "application/json":
-            raise ValueError("Invalid review request.")
-        body = json.loads(self.rfile.read(length))
-        if not isinstance(body, dict):
-            raise ValueError("Invalid review request.")
-        history = save_review(self.server.notes, identifier, label, body.get("state"), body.get("note"))
-        self.send_body(HTTPStatus.CREATED, {"reviews": history})
+        if not 0 < length <= 64_000 or self.headers.get_content_type() != "application/x-www-form-urlencoded":
+            raise ValueError("Invalid review form.")
+        form = parse_qs(self.rfile.read(length).decode("utf-8"), max_num_fields=5)
+        if not hmac.compare_digest(form.get("token", [""])[0], self.server.token):
+            self.problem(HTTPStatus.FORBIDDEN, "Reload the case before submitting a review.")
+            return
+        params = self.browse_params() | {"view": "notes"}
+        identifier = params.get("case")
+        if not identifier:
+            raise ValueError("Choose a case before submitting a review.")
+        draft = {key: form.get(key, [""])[0] for key in ("state", "note")}
+        with closing(readonly(self.server.snapshot)) as database:
+            data = case(database, self.server.notes, identifier)
+            if data is None:
+                self.problem(HTTPStatus.NOT_FOUND, "Case not found.")
+                return
+            try:
+                save_review(self.server.notes, identifier, data["location"]["label"], **draft)
+            except ValueError as exc:
+                self.show_workbench(database, params, HTTPStatus.BAD_REQUEST, str(exc), draft)
+                return
+        self.send_response(HTTPStatus.SEE_OTHER)
+        self.send_header("Location", pages.href(params, saved=1) + "#evidence")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
 
 def make_server(folder, port):
