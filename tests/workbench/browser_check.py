@@ -63,6 +63,16 @@ def check(browser, url, screenshots):
     assert "## Local analyst review history" in report and "## Public evidence timeline" in report
     assert "Public ticket status" in report and "Follow-up remains open." in report
 
+    page.get_by_role("link", name="Timeline", exact=True).click()
+    with page.expect_download() as event:
+        page.get_by_role("link", name="Download full evidence").click()
+    full = event.value
+    assert full.suggested_filename == f"{case_id}-evidence.md"
+    full_report = full.path().read_text(encoding="utf-8")
+    assert "## Complaint volume and observed changes" in full_report
+    assert len(report) < len(full_report)
+    page.go_back()
+    expect(page.get_by_role("heading", name="Review history")).to_be_visible()
     page.reload()
     expect(page.locator("#case-heading")).to_have_text(case_title)
     expect(page.locator(".history-item")).to_have_count(2)

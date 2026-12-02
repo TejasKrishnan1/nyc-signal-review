@@ -12,7 +12,7 @@ Run this from the repository root with Python 3.12.
 python3.12 -m workbench.serve
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and search for **Spring Street Sullivan Street**. Open a timeline entry to see the source fields and record link. Use **Review notes** to save a decision or follow-up, then **Download case summary** to export the evidence and notes together.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and search for **Spring Street Sullivan Street**. Open a timeline entry to see the source fields and record link. Use **Review notes** to save a decision or follow-up, then **Download case summary** for recent source records and the latest notes. The timeline also includes **Download full evidence** for a complete record.
 
 Search accepts street names, case IDs, and NYC source IDs. An exact source ID can open an unresolved record from the default view. The location filter also lists ambiguous, unmatched, and saved cases. Notes and analyst statuses are stored in `data/workbench/local/analyst.sqlite`. Stop the workbench before copying that file for backup.
 

@@ -144,8 +144,9 @@ def timeline(data, params):
   {f'<dl>{fields}</dl>' if fields else ''}
 </details>""")
     entries = "".join(events) or "<p>No events match this filter.</p>"
+    full_export = link(f'/case/{data["location"]["id"]}/evidence.md', "Download full evidence")
     return f"""<h3 id="evidence">Reported events</h3>
-<p class="muted">Dates and times are as recorded in New York.</p>
+<p class="muted">Dates and times are as recorded in New York. {full_export}</p>
 <nav aria-label="Timeline event type" class="filters">{links}</nav>
 {entries}
 {pagination(data['timeline'], params, 'events', 'timeline', '#evidence')}"""

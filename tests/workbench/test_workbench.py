@@ -13,7 +13,7 @@ from workbench.evaluate import evaluate
 from workbench.locations import coordinate_conflicts, reported_pair, street_key
 from workbench.refresh import SOURCES, build_snapshot, fetch_period, refresh, source_link
 from workbench.seed import pack, restore_seed
-from workbench.serve import summary
+from workbench.reports import case_summary, full_report
 from workbench.storage import manifest, readonly
 
 ARCHIVE, COMPLAINT, COLLISION = SOURCES
@@ -143,10 +143,14 @@ class DataChecks(unittest.TestCase):
         self.assertEqual(public["status"], "Closed")
         self.assertIn("311 provides no severity field", public["severity"])
         self.assertIn("Injury recorded", evidence["timeline"]["items"][0]["severity"])
-        output = summary(evidence)
+        output = full_report(evidence)
         for expected in ("Check source A", "Public ticket status: Closed", "NYC Open Data b",
                          "## Local analyst review history", "## Complaint volume and observed changes"):
             self.assertIn(expected, output)
+        handoff = case_summary(evidence)
+        for expected in ("Follow up", "Public ticket status: Closed", "1 injured", "Up to 3 recent records per source"):
+            self.assertIn(expected, handoff)
+        self.assertLess(len(handoff), len(output))
 
     def test_conflict_retains_individual_rows_and_labels(self):
         self.collisions += [collision("c", "2023-01-03", coords=(40.77, -74.0)),

@@ -17,13 +17,14 @@ from zoneinfo import ZoneInfo
 
 from . import pages
 from .cases import case, find_reference, queue, save_review
+from .reports import case_summary, full_report
 from .seed import restore_seed
-from .storage import ROOT, RUNTIME, manifest, readonly, utc_now
+from .storage import ROOT, RUNTIME, manifest, readonly
 
 CSS = Path(__file__).with_name("static") / "styles.css"
 EVALUATION = ROOT / "data" / "workbench" / "evaluation.json"
 CASE_ID = r"[A-Za-z0-9_-]{1,112}"
-CASE_DOWNLOAD = re.compile(rf"/case/({CASE_ID})\.md|/api/cases/({CASE_ID})/export")
+CASE_DOWNLOAD = re.compile(rf"/case/({CASE_ID})(/evidence)?\.md|/api/cases/({CASE_ID})/export")
 
 
 def window_label(meta):
@@ -32,52 +33,6 @@ def window_label(meta):
     stale = " · older snapshot" if days > 62 else ""
     through = pages.day(meta["end_exclusive"], inclusive_end=True)
     return f'<span class="window">Records through {through}{stale}</span>'
-
-
-def summary(data):
-    def plain(value):
-        return re.sub(r"([\\`*_{}\[\]<>#|])", r"\\\1", str(value)).replace("\r", " ").replace("\n", " ")
-
-    location = data["location"]
-    change = data["week_change"]
-    lines = [f"# Case summary · {plain(location['label'])}", "",
-             f"- Case ID: {location['id']}", f"- Location evidence: {location['state'].title()}",
-             f"- Scope: Manhattan, snapshot captured {data['capture']}",
-             f"- Source event window ends before {data['end_exclusive']} (NYC time)",
-             f"- Compiled: {utc_now()}", ""]
-    if location["reason"]:
-        lines.extend((plain(location["reason"]), ""))
-    lines.extend(("Published street evidence is for review. Signal assets require independent verification.",
-                  "", "## Complaint volume and observed changes", ""))
-    if change:
-        lines.extend((f"{change['recent']} complaints in the week starting {change['recent_start']}, "
-                      f"compared with {change['previous']} in the week starting {change['previous_start']} "
-                      f"({change['delta']:+d} change).", ""))
-    else:
-        lines.extend(("The snapshot covers fewer than two complete weeks.", ""))
-    if data["complaint_changes"]:
-        for change in data["complaint_changes"]:
-            lines.append(f"- {change['capture']} · [{change['source_id']}]({change['source']}) · "
-                         f"{plain(change['field'])}: {plain(change['before'] or 'Unavailable')} → "
-                         f"{plain(change['after'] or 'Unavailable')}")
-    else:
-        lines.append("No differences between captured 311 records are available for this case.")
-    lines.extend(("", "## Public evidence timeline", ""))
-    if not data["timeline"]["items"]:
-        lines.append("No public evidence is available in this snapshot for this case ID.")
-    for event in data["timeline"]["items"]:
-        lines.extend((f"### {event['date']} · {event['kind'].title()} · {plain(event['description'])}", "",
-                      f"- [NYC Open Data {event['id']}]({event['source']}) · {event['dataset']}",
-                      f"- Severity: {plain(event['severity'])}"))
-        lines.extend(f"- {field['label']}: {plain(field['value'])}" for field in event["fields"])
-        lines.append("")
-    lines.extend(("", "## Local analyst review history", "",
-                  "These entries were saved in the local workbench. Public ticket status comes from 311.", ""))
-    lines.extend(f"- {item['created']} · {item['state']} · {plain(item['note'])}" for item in data["reviews"])
-    if not data["reviews"]:
-        lines.append("No analyst review notes have been saved.")
-    return "\n".join(lines) + "\n"
-
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -180,10 +135,13 @@ class Handler(BaseHTTPRequestHandler):
                 report = json.dumps(manifest(database), indent=2, ensure_ascii=False) + "\n"
                 self.send_body(HTTPStatus.OK, report, "application/json", "nyc-snapshot-provenance.json")
             else:
-                identifier = next(group for group in CASE_DOWNLOAD.fullmatch(path).groups() if group)
+                identifier, evidence, legacy_id = CASE_DOWNLOAD.fullmatch(path).groups()
+                identifier = identifier or legacy_id
                 data = case(database, self.server.notes, identifier, full=True)
-                if data:
-                    self.send_body(HTTPStatus.OK, summary(data), "text/markdown", f"{identifier}-case.md")
+                if data and (evidence or legacy_id):
+                    self.send_body(HTTPStatus.OK, full_report(data), "text/markdown", f"{identifier}-evidence.md")
+                elif data:
+                    self.send_body(HTTPStatus.OK, case_summary(data), "text/markdown", f"{identifier}-case.md")
                 else:
                     self.problem(HTTPStatus.NOT_FOUND, "Case not found.")
 
