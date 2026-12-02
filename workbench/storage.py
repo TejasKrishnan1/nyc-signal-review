@@ -1,18 +1,14 @@
 """Read-only published evidence and a separate append-only analyst database."""
 
-import gzip
 import json
 import os
-import shutil
 import sqlite3
 import tempfile
-from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "data" / "workbench" / "local"
-SEED = ROOT / "data" / "workbench" / "manhattan.sqlite.gz"
 SCHEMA_VERSION = 1
 REVIEW_STATES = ("Needs investigation", "In review", "Review complete", "Deferred")
 SNAPSHOT_SCHEMA = """
@@ -22,19 +18,21 @@ CREATE TABLE location (
     reason TEXT NOT NULL, complaints INTEGER NOT NULL, collisions INTEGER NOT NULL,
     latest TEXT NOT NULL
 );
-CREATE INDEX location_queue ON location (state, latest DESC, label, id);
 CREATE TABLE event (
     kind TEXT NOT NULL, source_id TEXT NOT NULL, dataset TEXT NOT NULL, occurred TEXT NOT NULL,
     location_id TEXT NOT NULL REFERENCES location(id), data TEXT NOT NULL,
     PRIMARY KEY(kind, source_id)
 );
-CREATE INDEX event_case ON event (location_id, occurred DESC, source_id DESC);
-CREATE INDEX event_kind_date ON event (kind, occurred, location_id);
 CREATE TABLE complaint_change (
     capture TEXT NOT NULL, source_id TEXT NOT NULL, dataset TEXT NOT NULL, location_id TEXT NOT NULL,
     field TEXT NOT NULL, before TEXT, after TEXT,
     PRIMARY KEY(capture, source_id, field)
 );
+"""
+SNAPSHOT_INDEXES = """
+CREATE INDEX location_queue ON location (state, latest DESC, label, id);
+CREATE INDEX event_case ON event (location_id, occurred DESC, source_id DESC);
+CREATE INDEX event_kind_date ON event (kind, occurred, location_id);
 CREATE INDEX change_case ON complaint_change(location_id, capture DESC, source_id);
 """
 NOTES_SCHEMA = """
@@ -69,26 +67,6 @@ def temp_path(target):
     descriptor, name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.")
     os.close(descriptor)
     return Path(name)
-
-
-def restore_seed(target):
-    if target.exists() or not SEED.is_file():
-        return
-    temporary = temp_path(target)
-    try:
-        with gzip.open(SEED, "rb") as source, temporary.open("wb") as destination:
-            shutil.copyfileobj(source, destination)
-        with closing(readonly(temporary)) as database:
-            manifest(database)
-            if database.execute("PRAGMA quick_check").fetchone()[0] != "ok":
-                raise ValueError("Bundled snapshot failed its integrity check.")
-        try:
-            # Avoid overwriting a snapshot published concurrently by refresh.
-            os.link(temporary, target)
-        except FileExistsError:
-            pass
-    finally:
-        temporary.unlink(missing_ok=True)
 
 
 def review_db(path):

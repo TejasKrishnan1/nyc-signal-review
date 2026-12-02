@@ -9,7 +9,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .locations import coordinate_conflicts, coordinates, location_key, reported_pair
-from .storage import ROOT, RUNTIME, manifest, readonly, restore_seed
+from .seed import restore_seed
+from .storage import ROOT, RUNTIME, manifest, readonly
 
 WEEK = timedelta(days=7)
 FREEZE = date(2023, 1, 2)

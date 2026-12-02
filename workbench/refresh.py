@@ -18,8 +18,9 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from .locations import coordinate_conflicts, coordinates, location_key, reported_pair
-from .storage import (RUNTIME, SCHEMA_VERSION, SNAPSHOT_SCHEMA, manifest, readonly,
-                      restore_seed, temp_path, utc_now)
+from .seed import restore_seed
+from .storage import (RUNTIME, SCHEMA_VERSION, SNAPSHOT_INDEXES, SNAPSHOT_SCHEMA, manifest,
+                      readonly, temp_path, utc_now)
 
 BASE = "https://data.cityofnewyork.us"
 ARCHIVE_END = date(2020, 1, 1)
@@ -330,6 +331,7 @@ def build_snapshot(target, inputs, start, end):
                       "quality": quality, "locations": len(grouped), "events": len(events),
                       "new_complaint_field_changes": changes}
             database.execute("INSERT INTO manifest VALUES (?)", (json_text(result),))
+            database.executescript(SNAPSHOT_INDEXES)
             if (database.execute("PRAGMA quick_check").fetchone()[0] != "ok"
                     or database.execute("PRAGMA foreign_key_check").fetchone() is not None):
                 raise ValueError("Snapshot integrity check failed.")

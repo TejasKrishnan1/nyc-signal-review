@@ -15,7 +15,8 @@ from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 from .cases import case, queue, save_review
-from .storage import ROOT, RUNTIME, REVIEW_STATES, manifest, readonly, restore_seed, utc_now
+from .seed import restore_seed
+from .storage import ROOT, RUNTIME, REVIEW_STATES, manifest, readonly, utc_now
 
 STATIC = Path(__file__).with_name("static")
 ASSETS = {"/": ("index.html", "text/html"), "/styles.css": ("styles.css", "text/css"),

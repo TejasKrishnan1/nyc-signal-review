@@ -12,6 +12,7 @@ from workbench.cases import case, queue, record_view, save_review
 from workbench.evaluate import evaluate
 from workbench.locations import coordinate_conflicts, reported_pair, street_key
 from workbench.refresh import SOURCES, build_snapshot, fetch_period, refresh, source_link
+from workbench.seed import pack, restore_seed
 from workbench.serve import summary
 from workbench.storage import manifest, readonly
 
@@ -88,6 +89,23 @@ class DataChecks(unittest.TestCase):
         out_of_scope = ([{"n": "1"}], [{**self.complaints[0], "borough": "QUEENS"}])
         with self.assertRaisesRegex(ValueError, "out-of-scope"):
             fetch_period(COMPLAINT, START, END, side_effect_request(out_of_scope))
+
+    def test_portable_bundle_restores_the_same_records_and_manifest(self):
+        self.build()
+        archive = self.folder / "source.zip"
+        unpacked = self.folder / "restored.sqlite"
+        pack(self.target, archive)
+        with patch("workbench.seed.SEED", archive):
+            restore_seed(unpacked)
+        with closing(readonly(self.target)) as original, closing(readonly(unpacked)) as restored:
+            self.assertEqual(manifest(original), manifest(restored))
+            self.assertEqual(list(original.execute("SELECT * FROM event ORDER BY source_id")),
+                             list(restored.execute("SELECT * FROM event ORDER BY source_id")))
+        with patch("workbench.seed.SEED", archive):
+            archive.write_bytes(b"invalid")
+            restore_seed(unpacked)
+        with closing(readonly(unpacked)) as restored:
+            self.assertEqual(restored.execute("SELECT COUNT(*) FROM event").fetchone()[0], 3)
 
     def test_failed_refresh_preserves_exact_snapshot_and_notes(self):
         before = self.build()
