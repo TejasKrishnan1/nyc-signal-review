@@ -1,28 +1,27 @@
 # NYC Signal Review
 
-NYC Signal Review brings NYC 311 traffic-signal complaints and NYPD crash records together for intersection reviews in Manhattan. I built it as a personal extension of **NYC in Motion**, which placed third at the Rutgers Data Science Club Datathon 2026. I worked on the forecasting backend for the original project, which I built with Satvik Singaraju and Samuel Haque. [Original team project](https://github.com/satviks05/datathon-2026)
+A local workbench for reviewing NYC 311 traffic-signal complaints and NYPD crash records at reported Manhattan intersections. The bundled dataset contains **469,213 records** from July 2012 through October 2026.
 
-## What I built
+## Case review
 
-- **Intersection case files** with source-linked timelines for 311 complaints and crashes. Records with unclear locations are flagged for review.
-- **A field review workflow** that lets analysts save notes and download a brief for a site visit or handoff. Local notes are stored separately from public 311 ticket status.
-- **A repeatable data refresh** that checks the city’s records before replacing the saved snapshot. The bundled dataset contains **469,213 records** from July 2012 through October 2026. [Data sources and refresh checks](docs/methods.md)
+- Search by street name, case ID, or source record ID. Ambiguous and unmatched locations are flagged for review.
+- Open a timeline entry to see the original complaint or crash record.
+- Save analyst notes and download a short case summary for a field visit or handoff. Public 311 ticket status appears in the evidence timeline.
+- Refresh the official data using a validation process that keeps the previous snapshot if the new data fails its checks.
 
-At Spring Street and Sullivan Street, the workbench shows two 311 controller complaints on the same day and a separate crash earlier that month with one recorded injury. An analyst can compare the source records and document what to verify during a field visit. A suspected signal fault still requires field confirmation.
+The workbench helps analysts decide what to verify during a field visit. Confirming a signal fault requires independent verification.
 
-## Results
+## Evaluation
 
-The original project used Poisson regression to forecast weekly crash counts in 500 m grid cells. Adding 311 complaint counts lowered mean absolute error from **0.845 to 0.842 crashes per cell per week**. The share of mapped citywide crashes in the 50 highest-ranked cells each week fell from **5.51% to 5.25%**. [Original study](docs/original-study.md)
+Three rules were compared over **199 historical weeks**. Each selected **50 locations per week** from the same set of Manhattan locations.
 
-I then compared three ways to shortlist Manhattan intersections over **199 weeks**, with each rule selecting **50 locations per week** from the same set.
-
-| Ranking rule | Recorded crashes in the weekly shortlists |
+| Ranking rule | Recorded crashes in the selected locations |
 | --- | ---: |
 | Average crash count over the previous eight weeks | **1,541** |
-| Eight-week average plus recent increases in 311 complaints | 1,159 |
+| Eight-week average plus weekly increases in 311 complaints | 1,159 |
 | Previous week’s crash count | 899 |
 
-Eight weeks of crash history gave the best shortlist in this test. The 311 records help explain what was reported once a location comes up for review. [Evaluation methods and limitations](docs/methods.md#shortlist-study)
+Eight weeks of crash history produced the strongest shortlist in this test. Complaint records provide context for reviewing a location and planning a field visit. [Evaluation and limitations](docs/methods.md#shortlist-study) · [Original NYC in Motion forecasting benchmark](docs/original-study.md)
 
 ## Run locally
 
@@ -32,6 +31,4 @@ From the repository folder, run this with Python 3.12.
 python3.12 -m workbench.serve
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and search for **Spring Street Sullivan Street**. Open an event to see its source, then try **Review notes** or **Download case summary**.
-
-The first launch unpacks the bundled data. The app needs no API key or extra Python packages on macOS or Linux. On Windows, use `py -3.12 -m workbench.serve` and install `tzdata` if Python cannot find the New York time zone. [Data refresh instructions](docs/methods.md#refresh)
+The workbench runs at `127.0.0.1:8765`. The first launch unpacks the bundled data. On Windows, use `py -3.12 -m workbench.serve` and install `tzdata` if Python cannot find the New York time zone. [Data refresh instructions](docs/methods.md#refresh)
