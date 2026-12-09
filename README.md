@@ -1,28 +1,30 @@
 # NYC Signal Review
 
-NYC Signal Review brings 311 traffic-signal complaints and NYPD crash records together so you can review a reported Manhattan intersection. The bundled data contains **469,213 records** from July 2012 through October 2026.
+NYC Signal Review brings NYC 311 traffic-signal complaints and NYPD crash records together for intersection reviews in Manhattan. I built it as a personal extension of **NYC in Motion**, which placed third at the Rutgers Data Science Club Datathon 2026. I worked on the forecasting backend for the original project, which I built with Satvik Singaraju and Samuel Haque. [Original team project](https://github.com/satviks05/datathon-2026)
 
-This is Tejas Krishnan’s follow-up to **NYC in Motion**, which placed third at the Rutgers Data Science Club Datathon 2026. Tejas built the original project with Satvik Singaraju and Samuel Haque. [Original team project](https://github.com/satviks05/datathon-2026)
+## What I built
 
-## Why it matters
+- **Intersection case files** with source-linked timelines for 311 complaints and crashes. Records with unclear locations are flagged for review.
+- **A field review workflow** that lets analysts save notes and download a brief for a site visit or handoff. Local notes are stored separately from public 311 ticket status.
+- **A repeatable data refresh** that checks the city’s records before replacing the saved snapshot. The bundled dataset contains **469,213 records** from July 2012 through October 2026. [Data sources and refresh checks](docs/methods.md)
 
-Before a field visit, a transportation analyst can compare complaint descriptions and crash records, see which locations are unclear, and leave notes for the next person. At Spring Street and Sullivan Street, for example, the workbench shows two signal controller complaints on the same day and a separate crash report earlier that month with one recorded injury. The analyst can save what needs checking and export a short case summary with links to the records. A signal fault still needs field confirmation.
+At Spring Street and Sullivan Street, the workbench shows two 311 controller complaints on the same day and a separate crash earlier that month with one recorded injury. An analyst can compare the source records and document what to verify during a field visit. A suspected signal fault still requires field confirmation.
 
-## What we found
+## Results
 
-The original project used Poisson regression to predict weekly crash counts in 500 m grid cells. Adding 311 complaints slightly lowered the average prediction error, from 0.845 to 0.842 crashes per cell per week. The 50 highest-ranked cells each week covered 5.25% of mapped citywide crashes after adding complaints, down from 5.51%. [Original study](docs/original-study.md)
+The original project used Poisson regression to forecast weekly crash counts in 500 m grid cells. Adding 311 complaint counts lowered mean absolute error from **0.845 to 0.842 crashes per cell per week**. The share of mapped citywide crashes in the 50 highest-ranked cells each week fell from **5.51% to 5.25%**. [Original study](docs/original-study.md)
 
-The follow-up compared three ways to shortlist the same Manhattan locations over 199 weeks, with 50 locations selected per week.
+I then compared three ways to shortlist Manhattan intersections over **199 weeks**, with each rule selecting **50 locations per week** from the same set.
 
-| Ranking rule | Recorded crashes within the shortlists |
+| Ranking rule | Recorded crashes in the weekly shortlists |
 | --- | ---: |
 | Average crash count over the previous eight weeks | **1,541** |
-| Eight-week average plus recent 311 complaint increases | 1,159 |
+| Eight-week average plus recent increases in 311 complaints | 1,159 |
 | Previous week’s crash count | 899 |
 
-Eight weeks of crash history gave the best shortlist in this test. Complaint records help explain what was reported at a location once it comes up for review. [Data and evaluation methods](docs/methods.md)
+Eight weeks of crash history gave the best shortlist in this test. The 311 records help explain what was reported once a location comes up for review. [Evaluation methods and limitations](docs/methods.md#shortlist-study)
 
-## How to run it
+## Run locally
 
 From the repository folder, run this with Python 3.12.
 
@@ -30,6 +32,6 @@ From the repository folder, run this with Python 3.12.
 python3.12 -m workbench.serve
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and search for **Spring Street Sullivan Street**. Open an event to view the original record, use **Review notes** to save a follow-up, or select **Download case summary**. Notes stay on your computer.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765) and search for **Spring Street Sullivan Street**. Open an event to see its source, then try **Review notes** or **Download case summary**.
 
-The first launch unpacks the bundled data. There’s no API key or extra Python package needed on macOS or Linux. On Windows, use `py -3.12 -m workbench.serve` and install `tzdata` if Python cannot find the New York time zone. [Data refresh instructions](docs/methods.md#refresh)
+The first launch unpacks the bundled data. The app needs no API key or extra Python packages on macOS or Linux. On Windows, use `py -3.12 -m workbench.serve` and install `tzdata` if Python cannot find the New York time zone. [Data refresh instructions](docs/methods.md#refresh)
