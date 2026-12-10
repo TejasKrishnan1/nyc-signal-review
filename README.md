@@ -1,18 +1,20 @@
 # NYC Signal Review
 
-NYC Signal Review is a local workbench for reviewing traffic-signal complaints and crash records at reported Manhattan intersections. It brings both sources into one case file so a transportation analyst can check the underlying records, plan a field visit, and hand off follow-up.
+## 1. Project Definition
 
-## How a case review works
+Reviewing a possible traffic-signal issue can mean looking through 311 tickets, police crash reports, and notes from earlier reviews. The records are useful, but they leave two separate questions. **Which intersections should get a closer look, and what should an analyst verify once a location is selected?**
 
-1. **Find a location.** Search by street name, case ID, or the ID from a 311 or NYPD record.
-2. **Inspect the evidence.** The timeline shows complaint descriptions, public 311 ticket status, and reported crash injuries and fatalities. Each event links to its source.
-3. **Record the review.** Save analyst notes and download a short case brief or the complete evidence file. Analyst notes stay on the local computer in a separate SQLite database.
+NYC Signal Review brings those records into a searchable case file for reported Manhattan intersections. An analyst can trace each event back to its source, record what needs checking, and export a brief for a field visit or handoff. A separate historical study tests whether rising 311 complaint counts improve a weekly review list built from crash history.
 
-For example, the Spring Street and Sullivan Street case shows two 311 controller complaints on October 31, 2026 and a separate crash earlier that month with one reported injury. The timeline lets an analyst see what was reported and decide what to check in the field. A suspected signal fault still requires field confirmation.
+## 2. Novelty and Importance
 
-## Data and location matching
+New York City’s Vision Zero map shows where fatal and injury crashes occurred and where the city has made safety interventions. NYC Signal Review focuses on a different task within that broader work. It helps an analyst assemble the evidence needed to review one intersection. [NYC Vision Zero View](https://www.nyc.gov/site/nypd/stats/traffic-data/traffic-fatalities.page)
 
-The bundled snapshot contains **469,213 Manhattan records** from July 2012 through October 2026.
+The original **NYC in Motion** project tested whether 311 complaints improved next-week crash forecasts in 500-meter grid cells. The follow-up brings the analysis down to reported street pairs, adds a case-review workflow, and tests a fixed budget of 50 locations per week. At Spring Street and Sullivan Street, for example, an analyst can review two 311 reports about signal-control equipment and a separate injury crash, then document what to verify in the field. [Original forecasting study](docs/original-study.md)
+
+## 3. Data and Methodology
+
+The bundled snapshot contains **469,213 Manhattan records** dated July 2012 through October 2026.
 
 | Source | Records |
 | --- | ---: |
@@ -20,37 +22,43 @@ The bundled snapshot contains **469,213 Manhattan records** from July 2012 throu
 | [NYC 311 traffic-signal complaints, 2020–October 2026](https://data.cityofnewyork.us/d/erm2-nwe9) | 50,322 |
 | [NYPD motor vehicle crashes](https://data.cityofnewyork.us/d/h9gi-nx95) | 357,151 |
 
-Cases group records using the street names published by each source. Records with incomplete or conflicting location information are flagged as ambiguous or unmatched and stay searchable. The extract covers records tagged Manhattan in the source data. [Matching rules and data limitations](docs/methods.md#coverage)
+Street names are standardized before records are grouped into cases. Ambiguous and unmatched records stay searchable. Source IDs, dates, and reported injury counts are retained so readers can check the underlying records. [Matching rules and coverage](docs/methods.md#coverage)
 
-## Evaluation
+The workbench uses **Python 3.12, SQLite, HTML, and CSS**. One SQLite database holds locations, source events, changes to 311 records, and snapshot metadata. A separate local database stores analyst notes and review history. The original forecasting dashboard uses **scikit-learn, Streamlit, and PyDeck**.
 
-The ranking study asked whether a recent rise in 311 complaints would improve a weekly list of locations to review. Each rule selected **50 locations per week** from the same **3,272 eligible locations** over **199 historical weeks**. Scores used events from before each test week.
+## 4. Implementation
 
-| Ranking rule | Recorded crashes in the selected locations |
-| --- | ---: |
-| Average crash count over the previous eight weeks | **1,541** |
-| Eight-week average plus a boost for recent increases in 311 complaints | 1,159 |
-| Previous week’s crash count | 899 |
+- **SQL.** Indexed SQLite queries retrieve case timelines and source records. `GROUP BY` produces monthly event counts, and analyst notes are stored as dated review entries.
+- **Data processing.** The refresh downloads official records, checks counts against the source, and validates IDs, dates, and coverage before replacing the local snapshot. If validation fails, the last valid snapshot remains available. [Refresh process](docs/methods.md#refresh)
+- **Machine learning.** The original study used regularized **Poisson regression** to estimate next-week crash counts. It compared a model using the previous week’s crash count with a model that also used the previous week’s 311 complaint count. Training used August 2025 and evaluation used September 2025. [Model details](docs/original-study.md#main-forecasting-method)
+- **Weekly ranking.** The follow-up aggregates prior events by intersection and week. It compares the previous week’s crash count, an eight-week average, and that same average with a small boost when 311 complaints increased. Each test week uses only earlier events to compute its scores. [Ranking methodology](docs/methods.md#shortlist-study)
 
-Eight weeks of crash history produced the strongest shortlist. Adding complaint changes captured **382 fewer crashes** than that baseline. Complaint records still provide useful context once a location is under review. [Evaluation methods and limitations](docs/methods.md#shortlist-study) · [Weekly results](data/workbench/evaluation.json)
-
-The original **NYC in Motion** benchmark used Poisson regression to forecast weekly crash counts in 500 m grid cells. Adding complaint counts slightly lowered average forecast error, while the top 50 cells covered a smaller share of mapped citywide crashes. [Original forecasting study](docs/original-study.md)
-
-## Run locally
-
-From the repository folder, run this with Python 3.12.
+Start the workbench from the repository folder with Python 3.12.
 
 ```sh
 python3.12 -m workbench.serve
 ```
 
-The workbench runs at `http://127.0.0.1:8765`. The first launch unpacks the bundled snapshot. On Windows, use `py -3.12 -m workbench.serve` and install `tzdata` if Python cannot find the New York time zone.
+The workbench runs at `http://127.0.0.1:8765`. Search for **Spring Street Sullivan Street** to try a case review.
 
-### Refresh and verify
+## 5. Results and Evaluation
 
-```sh
-python3.12 -m workbench.refresh
-python3.12 -m unittest discover -s tests/workbench -v
-```
+**Original forecast.** Adding 311 complaints lowered mean absolute error from **0.845 to 0.842 crashes per grid cell per week**. The share of mapped citywide crashes covered by the model’s top 50 cells each week fell from **5.51% to 5.25%**. [Original results](docs/original-study.md#main-results)
 
-The refresh requires internet access and `curl`. It checks source counts and records before replacing the snapshot. If the checks fail, the previous snapshot remains available. The **Data & results** page shows coverage, source dates, and a downloadable record of where the data came from. [Refresh and study reproduction instructions](docs/methods.md)
+**Intersection ranking.** All three rules selected 50 locations per week from the same set of 3,272 eligible intersections over 199 historical weeks. The comparison counts recorded crashes that occurred within the selected locations during each test week.
+
+| Rule | Recorded crashes in the weekly shortlists | Share of in-scope crashes |
+| --- | ---: | ---: |
+| Eight-week average crash count | **1,541** | **3.05%** |
+| Eight-week average plus a boost for rising 311 complaints | 1,159 | 2.29% |
+| Previous week’s crash count | 899 | 1.78% |
+
+Eight weeks of crash history gave the strongest starting list. The complaint boost captured **382 fewer crashes** than that baseline. Once a location is under review, the complaints can help an analyst decide what to verify in the field. [Weekly results](data/workbench/evaluation.json)
+
+The original dashboard maps observed complaints and crashes. The new workbench shows the source-linked timeline for each intersection and compares the ranking results on its **Data & results** page.
+
+## 6. Limitations
+
+Using the same locations, test weeks, and review budget makes the ranking comparison easier to interpret. Keeping the original source IDs and a record of each data refresh also makes the results easier to audit.
+
+The follow-up covers records tagged as Manhattan. Missing or ambiguous street information affects which events can be grouped, and both public sources can revise historical records. The study measures recorded crash counts and has no traffic-volume adjustment. Confirming a signal fault requires field verification. The workbench supports case review today, and running a live weekly shortlist would require prospective validation. [Data limitations and reproduction steps](docs/methods.md)
